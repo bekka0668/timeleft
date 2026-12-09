@@ -54,6 +54,7 @@ PERIOD_CHOICES = ", ".join(
     for period in ALL_PERIODS
 )
 RELATIVE_UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800}
+WATCH_UNITS = {"": 1.0, "s": 1.0, "m": 60.0, "h": 3600.0}
 CALENDAR_UNITS = {
     "mo": 1, "mon": 1, "month": 1, "months": 1,
     "q": 3, "qtr": 3, "qtrs": 3, "quarter": 3, "quarters": 3,
@@ -968,9 +969,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--watch",
-        type=float,
-        metavar="SECONDS",
-        help="redraw every SECONDS until interrupted",
+        type=parse_watch,
+        metavar="INTERVAL",
+        help="redraw every INTERVAL until interrupted, e.g. 5, 30s or 2m",
     )
     parser.add_argument(
         "-V",
@@ -979,6 +980,15 @@ def build_parser() -> argparse.ArgumentParser:
         version="timeleft %s" % __version__,
     )
     return parser
+
+
+def parse_watch(value: str) -> float:
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)\s*([smh]?)", value.strip().lower())
+    if match is None:
+        raise argparse.ArgumentTypeError(
+            "expected seconds such as 30, 30s or 2m"
+        )
+    return float(match.group(1)) * WATCH_UNITS[match.group(2)]
 
 
 def parse_width(value: str):

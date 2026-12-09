@@ -1915,6 +1915,23 @@ class WatchTest(unittest.TestCase):
         self.assertEqual(out.getvalue().count("left"), 3)
         self.assertEqual(sleep.call_args_list, [mock.call(2.5)] * 3)
 
+    def test_watch_accepts_unit_suffixes(self):
+        out = io.StringIO()
+        for text, seconds in (("30s", 30.0), ("2m", 120.0), ("1h", 3600.0)):
+            with self.subTest(text=text), redirect_stdout(out), mock.patch(
+                "timeleft.cli.time.sleep", side_effect=KeyboardInterrupt
+            ) as sleep:
+                code = main(["--at", "2026-11-09T12:00", "--plain", "--watch", text, "day"])
+            self.assertEqual(code, 0)
+            self.assertEqual(sleep.call_args_list, [mock.call(seconds)])
+
+    def test_watch_rejects_unknown_units(self):
+        for value in ("2d", "2w", "5x", "m"):
+            with self.subTest(value=value):
+                with self.assertRaises(SystemExit) as caught:
+                    run_cli("--watch", value, "day")
+                self.assertEqual(caught.exception.code, 2)
+
     def test_watch_interval_must_be_positive(self):
         for seconds in ("0", "-1"):
             with self.subTest(seconds=seconds):
