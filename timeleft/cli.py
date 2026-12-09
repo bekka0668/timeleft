@@ -214,6 +214,17 @@ MONTH_NAMES = {
 }
 MONTH_NAMES.update({name[:3]: index for name, index in list(MONTH_NAMES.items())})
 MONTH_NAMES["sept"] = 9
+NAMED_DATES = {
+    "christmas": (12, 25),
+    "christmas day": (12, 25),
+    "xmas": (12, 25),
+    "new year": (1, 1),
+    "new year's day": (1, 1),
+    "new years day": (1, 1),
+    "halloween": (10, 31),
+    "valentine's day": (2, 14),
+    "valentines day": (2, 14),
+}
 MONTH_DAY = re.compile(
     r"^(?:(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([a-z]+)"
     r"|(?:the\s+)?([a-z]+)\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?)"
@@ -596,6 +607,12 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
             if moment.date() < base.date():
                 moment = datetime(base.year + 1, month, day)
             return moment
+    named = NAMED_DATES.get(keyword)
+    if named is not None:
+        moment = datetime(base.year, *named)
+        if moment.date() < base.date():
+            moment = datetime(base.year + 1, *named)
+        return moment
     month = MONTH_NAMES.get(keyword)
     if month is not None:
         moment = datetime(base.year, month, 1)

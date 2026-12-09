@@ -1529,7 +1529,7 @@ class MainTest(unittest.TestCase):
     def test_seconds_left_prints_whole_seconds(self):
         code, out = run_cli("--at", "2026-11-09T12:00", "--seconds-left", "day", "hour")
         self.assertEqual(code, 0)
-        self.assertEqual(out, "43200\n1800\n")
+        self.assertEqual(out, "43200\n3600\n")
 
     def test_seconds_left_with_labels(self):
         code, out = run_cli("--at", "2026-11-09T12:00", "--seconds-left", "--labels", "day")

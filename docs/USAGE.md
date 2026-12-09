@@ -358,6 +358,15 @@ $ timeleft --at "friday night" day
 $ timeleft --at "tomorrow morning at 7" day
 ```
 
+### Named dates
+
+A few well-known dates resolve to their next occurrence: `christmas` (or
+`xmas`), `new year`, `halloween` and `valentine's day`.
+
+```console
+$ timeleft --at christmas --countdown year
+```
+
 ### Month and day names
 
 A month name with a day number names that date. Without a year it means the
