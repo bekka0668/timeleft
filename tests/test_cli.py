@@ -2111,6 +2111,18 @@ class WeekendMomentTest(unittest.TestCase):
 
 
 class BarStyleOptionTest(unittest.TestCase):
+    def test_shade_and_blocks_bar_styles(self):
+        code, out = run_cli(
+            "--at", "2026-11-09T12:00", "--width", "10", "--bar-style", "shade", "day"
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("\u2593" * 5 + "\u2591" * 5, out)
+        code, out = run_cli(
+            "--at", "2026-11-09T12:00", "--width", "10", "--bar-style", "blocks", "day"
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("\u25b0" * 5 + "\u25b1" * 5, out)
+
     def test_bar_style_selects_characters(self):
         code, out = run_cli("--at", "2026-11-09T12:00", "--width", "10", "--bar-style", "line", "day")
         self.assertEqual(code, 0)

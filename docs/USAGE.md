@@ -145,7 +145,8 @@ day     [█████░░░░░]  50.0%  12h 00m left
 
 Bars use `█`/`░` by default. `--ascii` switches to `#`/`-`, and the bar falls
 back to ASCII automatically when the output encoding cannot represent the block
-characters.
+characters. `--bar-style` picks the characters explicitly: `unicode`, `ascii`,
+`dot` (`●`/`○`), `line` (`━`/`─`), `shade` (`▓`/`░`) or `blocks` (`▰`/`▱`).
 
 `--partial` fills the leading empty cell with an eighth block, so the bar moves
 in smaller steps instead of jumping a whole character. It needs the Unicode bar

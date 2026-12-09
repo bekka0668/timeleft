@@ -195,6 +195,10 @@ class RenderBarTest(unittest.TestCase):
         self.assertEqual(render_bar(0.0, 3, "ascii"), "---")
         self.assertEqual(render_bar(1.0, 3, "ascii"), "###")
 
+    def test_shade_and_blocks_styles(self):
+        self.assertEqual(render_bar(0.5, 4, "shade"), "\u2593\u2593\u2591\u2591")
+        self.assertEqual(render_bar(0.5, 4, "blocks"), "\u25b0\u25b0\u25b1\u25b1")
+
     def test_partial_bar_uses_an_eighth_block_for_the_edge(self):
         self.assertEqual(render_bar(0.55, 10, partial=True), "\u2588" * 5 + "\u258c" + "\u2591" * 4)
         self.assertEqual(render_bar(0.51, 10, partial=True), "\u2588" * 5 + "\u258f" + "\u2591" * 4)

@@ -12,6 +12,8 @@ BAR_STYLES = {
     "ascii": ("#", "-"),
     "dot": ("\u25cf", "\u25cb"),
     "line": ("\u2501", "\u2500"),
+    "shade": ("\u2593", "\u2591"),
+    "blocks": ("\u25b0", "\u25b1"),
 }
 
 PARTIAL_STEPS = (
