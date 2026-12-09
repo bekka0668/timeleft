@@ -110,16 +110,38 @@ class HourSpanTest(unittest.TestCase):
         self.assertAlmostEqual(span.fraction_elapsed(now), 0.5)
         self.assertEqual(span.remaining_seconds(now), 1800)
 
-    def test_hour_is_extra_not_a_default_period(self):
+    def test_hour_and_minute_are_extra_not_default_periods(self):
         self.assertEqual(PERIODS, ("day", "week", "month", "quarter", "year"))
-        self.assertEqual(ALL_PERIODS[0], "hour")
+        self.assertEqual(ALL_PERIODS[:2], ("minute", "hour"))
         self.assertNotIn("hour", PERIODS)
+        self.assertNotIn("minute", PERIODS)
 
     def test_report_for_hour(self):
         row = build_report(["hour"], datetime(2026, 11, 9, 14, 30))[0]
         self.assertEqual(row["period"], "hour")
         self.assertEqual(row["total_seconds"], 3600)
         self.assertEqual(row["remaining"], "30m 00s")
+
+
+class MinuteSpanTest(unittest.TestCase):
+    def test_minute_span_covers_the_current_minute(self):
+        now = datetime(2026, 11, 9, 14, 30, 45, 500)
+        span = span_for("minute", now)
+        self.assertEqual(span.start, datetime(2026, 11, 9, 14, 30))
+        self.assertEqual(span.end, datetime(2026, 11, 9, 14, 31))
+        self.assertEqual(span.total_seconds, 60)
+
+    def test_half_of_the_minute_is_elapsed_at_thirty_seconds(self):
+        now = datetime(2026, 11, 9, 14, 30, 30)
+        span = span_for("minute", now)
+        self.assertAlmostEqual(span.fraction_elapsed(now), 0.5)
+        self.assertEqual(span.remaining_seconds(now), 30)
+
+    def test_report_for_minute(self):
+        row = build_report(["minute"], datetime(2026, 11, 9, 14, 30, 15))[0]
+        self.assertEqual(row["period"], "minute")
+        self.assertEqual(row["total_seconds"], 60)
+        self.assertEqual(row["remaining"], "45s")
 
 
 class FormatDurationTest(unittest.TestCase):

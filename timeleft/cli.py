@@ -42,6 +42,7 @@ PERIOD_ALIASES.update(
         "mo": "month", "mos": "month",
         "qtr": "quarter", "qtrs": "quarter",
         "yr": "year", "yrs": "year",
+        "min": "minute", "mins": "minute",
     }
 )
 PERIOD_CHOICES = ", ".join(
@@ -181,6 +182,7 @@ DAYPART_CLOCKS = {
 }
 WEEKDAY_MODIFIERS = {"next", "last", "this"}
 END_KEYWORDS = {
+    "end of minute": "minute",
     "end of day": "day", "eod": "day",
     "end of week": "week", "eow": "week",
     "end of month": "month", "eom": "month",

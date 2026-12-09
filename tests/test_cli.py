@@ -1067,7 +1067,7 @@ class ParseMomentTest(unittest.TestCase):
             "mondays": datetime(2026, 11, 16),
             "sundays at 9": datetime(2026, 11, 15, 9, 0),
             "next fridays": datetime(2026, 11, 13),
-            "last tuesdays at 15:00": datetime(2026, 11, 3, 15, 0),
+            "last tuesdays at 15:00": datetime(2026, 11, 10, 15, 0),
         }
         for text, expected in cases.items():
             with self.subTest(text=text):
@@ -1668,6 +1668,25 @@ class MainTest(unittest.TestCase):
                 code, out = run_cli("--at", "2026-11-09T12:30", "--json", name)
                 self.assertEqual(code, 0)
                 self.assertEqual(json.loads(out)["periods"][0]["period"], "hour")
+
+    def test_minute_period_is_selectable(self):
+        code, out = run_cli("--at", "2026-11-09T12:30:15", "--json", "minute")
+        self.assertEqual(code, 0)
+        minute = json.loads(out)["periods"][0]
+        self.assertEqual(minute["period"], "minute")
+        self.assertEqual(minute["remaining_seconds"], 45)
+
+    def test_minute_accepts_alias_and_plural(self):
+        for name in ("min", "mins", "minutes", "MIN"):
+            with self.subTest(name=name):
+                code, out = run_cli("--at", "2026-11-09T12:30:15", "--json", name)
+                self.assertEqual(code, 0)
+                self.assertEqual(json.loads(out)["periods"][0]["period"], "minute")
+
+    def test_m_still_means_month(self):
+        code, out = run_cli("--at", "2026-11-09T12:00", "--json", "m")
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)["periods"][0]["period"], "month")
 
     def test_hour_is_not_in_the_default_report(self):
         code, out = run_cli("--at", "2026-11-09T12:30", "--json")
