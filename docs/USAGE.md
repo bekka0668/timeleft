@@ -386,13 +386,17 @@ $ timeleft --at "december 25 2027" day
 An ordinal day number names that day in the current month. If it has already
 passed, or the month is too short for it, the next month where the day exists
 is used. `of next month`, `of last month` and `of this month` pick a different
-month, and a day that does not fit there is an error.
+month; with no modifier the current month is meant. The modifier may also
+come first, as in `next month 15th`. A day that does not fit the chosen month
+is an error.
 
 ```console
 $ timeleft --until "the 25th"
 $ timeleft --at "1st" day
 $ timeleft --until "25th of next month"
+$ timeleft --until "next month 15th"
 $ timeleft --at "1st of last month" day
+$ timeleft --at "the 3rd of the month" day
 ```
 
 ### Weekends

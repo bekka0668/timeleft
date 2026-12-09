@@ -169,6 +169,17 @@ class ParseMomentTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(parse_moment(text, now=base), expected)
 
+    def test_modifier_first_month_day(self):
+        now = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(parse_moment("next month 15th", now), datetime(2026, 12, 15))
+        self.assertEqual(parse_moment("last month 15th", now), datetime(2026, 10, 15))
+        self.assertEqual(parse_moment("this month 2nd", now), datetime(2026, 11, 2))
+
+    def test_month_day_without_modifier(self):
+        now = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(parse_moment("the 3rd of the month", now), datetime(2026, 11, 3))
+        self.assertEqual(parse_moment("3rd of month", now), datetime(2026, 11, 3))
+
     def test_ordinal_day_rejects_impossible_days(self):
         with self.assertRaises(ValueError):
             parse_moment("32nd", now=datetime(2026, 11, 21, 12, 0))
