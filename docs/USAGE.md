@@ -167,6 +167,7 @@ day     [██████▏░░░]  61.5%  9h 15m left
 
 `--color {auto,always,never}` colors the bar and the percentage by how much of
 the period has gone: green below 50%, yellow from 50% to 80%, red above that.
+`--warn PERCENT` and `--crit PERCENT` move those two boundaries.
 `auto` (the default) colors only when writing to a terminal, and stays plain
 when `NO_COLOR` is set or `TERM` is `dumb`. `always` and `never` force the
 choice. Colors need a terminal that understands ANSI escapes; `--watch` keeps
@@ -174,6 +175,7 @@ them on every redraw.
 
 ```console
 $ timeleft --color always --at 2026-11-09T12:00 day
+$ timeleft --color always --warn 30 --crit 70 day
 ```
 
 ## Weeks

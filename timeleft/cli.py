@@ -789,10 +789,10 @@ def resolve_period(name: str) -> Optional[str]:
     return None
 
 
-def color_code(percent: float) -> str:
-    if percent >= 80.0:
+def color_code(percent: float, warn: float = 50.0, crit: float = 80.0) -> str:
+    if percent >= crit:
         return ANSI_RED
-    if percent >= 50.0:
+    if percent >= warn:
         return ANSI_YELLOW
     return ANSI_GREEN
 
@@ -805,11 +805,13 @@ def format_row(
     precision: int = 1,
     partial: bool = False,
     color: bool = False,
+    warn: float = 50.0,
+    crit: float = 80.0,
 ) -> str:
     percent = "%.*f%%" % (precision, row["percent"])
     percent_field = "%*s" % (precision + 5, percent)
     if color:
-        percent_field = color_code(row["percent"]) + percent_field + ANSI_RESET
+        percent_field = color_code(row["percent"], warn, crit) + percent_field + ANSI_RESET
     if plain:
         return "%-7s %s  %s left" % (
             row["period"],
@@ -964,6 +966,20 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("auto", "always", "never"),
         default="auto",
         help="color the bar and percentage by elapsed share (default: auto)",
+    )
+    parser.add_argument(
+        "--warn",
+        type=float,
+        metavar="PERCENT",
+        default=50.0,
+        help="percent elapsed at which the color turns yellow (default: 50)",
+    )
+    parser.add_argument(
+        "--crit",
+        type=float,
+        metavar="PERCENT",
+        default=80.0,
+        help="percent elapsed at which the color turns red (default: 80)",
     )
     parser.add_argument(
         "--precision",
@@ -1168,6 +1184,8 @@ def emit_report(
                 precision=args.precision,
                 partial=args.partial,
                 color=color,
+                warn=args.warn,
+                crit=args.crit,
             )
         )
     return 0
@@ -1195,6 +1213,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         parser.error("--partial cannot be combined with --ascii")
     if args.partial and args.bar_style not in (None, "unicode"):
         parser.error("--partial needs the unicode bar")
+    if not 0.0 <= args.warn < args.crit <= 100.0:
+        parser.error("--warn and --crit need 0 <= warn < crit <= 100")
 
     week_start = WEEK_STARTS[args.week_start]
     selected = args.periods or list(PERIODS)

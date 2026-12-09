@@ -1972,6 +1972,19 @@ class WatchTest(unittest.TestCase):
         self.assertEqual(out.getvalue(), "1h 00m\n")
 
 
+class ColorThresholdTest(unittest.TestCase):
+    def test_color_code_uses_custom_thresholds(self):
+        self.assertEqual(color_code(40.0, warn=60.0, crit=90.0), ANSI_GREEN)
+        self.assertEqual(color_code(60.0, warn=60.0, crit=90.0), ANSI_YELLOW)
+        self.assertEqual(color_code(95.0, warn=60.0, crit=90.0), ANSI_RED)
+
+    def test_warn_and_crit_flags_validate(self):
+        for warn, crit in (("60", "40"), ("50", "50"), ("-1", "80"), ("50", "101")):
+            with self.subTest(warn=warn, crit=crit):
+                with self.assertRaises(SystemExit) as caught:
+                    run_cli("--warn", warn, "--crit", crit, "day")
+                self.assertEqual(caught.exception.code, 2)
+
 class ShortOptionsTest(unittest.TestCase):
     def test_json_short_flag(self):
         code, out = run_cli("--at", "2026-11-09T12:00", "-j", "day")
