@@ -623,12 +623,13 @@ would print, so scripts do not have to subtract it themselves.
 | `-u`  | `--until`     |
 | `-s`  | `--since`     |
 | `-l`  | `--labels`    |
+| `-n`  | `--no-color`  |
 | `-w`  | `--width`     |
 | `-V`  | `--version`   |
 | `-h`  | `--help`      |
 
-`--at`, `--percent`, `--percent-left`, `--precision`, `--week-start` and
-`--watch` have no short form.
+`--at`, `--percent`, `--percent-left`, `--precision`, `--week-start`,
+`--watch`, `--warn` and `--crit` have no short form.
 
 ## Errors and exit codes
 

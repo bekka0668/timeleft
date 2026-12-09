@@ -993,6 +993,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="prefix each value-only line with its period name",
     )
     parser.add_argument(
+        "-n",
         "--no-color",
         action="store_true",
         help="never color the output (same as --color never)",

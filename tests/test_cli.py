@@ -2212,6 +2212,11 @@ class BarStyleOptionTest(unittest.TestCase):
 
 
 class NoColorOptionTest(unittest.TestCase):
+    def test_no_color_has_a_short_flag(self):
+        code, out = run_cli("--at", "2026-11-09T12:00", "--color", "always", "-n", "day")
+        self.assertEqual(code, 0)
+        self.assertNotIn("\x1b[", out)
+
     def test_no_color_disables_forced_color(self):
         code, out = run_cli("--at", "2026-11-09T12:00", "--color", "always", "--no-color", "day")
         self.assertEqual(code, 0)
