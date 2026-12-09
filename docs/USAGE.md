@@ -236,6 +236,8 @@ $ timeleft --at "5 o'clock" day
 $ timeleft --at "5 o'clock pm" day
 $ timeleft --at 9 day                  # a bare hour from 0 to 23
 $ timeleft --at "tomorrow at 9" day
+$ timeleft --until 24:00                 # the coming midnight
+$ timeleft --at "dec 31 at 24:00" day
 ```
 
 Half and quarter phrases work too, with or without a day anchor:

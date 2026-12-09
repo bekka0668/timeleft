@@ -122,6 +122,14 @@ class ParseMomentTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     parse_moment(text)
 
+    def test_24_00_means_the_coming_midnight(self):
+        now = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(parse_moment("24:00", now), datetime(2026, 11, 10))
+        self.assertEqual(parse_moment("24:00:00", now), datetime(2026, 11, 10))
+        self.assertEqual(
+            parse_moment("dec 31 at 24:00", now), datetime(2027, 1, 1)
+        )
+
     def test_named_dates_resolve_to_the_next_occurrence(self):
         now = datetime(2026, 11, 9, 12, 0)
         self.assertEqual(parse_moment("christmas", now), datetime(2026, 12, 25))
