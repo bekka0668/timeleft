@@ -214,6 +214,8 @@ MONTH_NAMES = {
 }
 MONTH_NAMES.update({name[:3]: index for name, index in list(MONTH_NAMES.items())})
 MONTH_NAMES["sept"] = 9
+QUARTER_START_MONTHS = {1: 1, 2: 4, 3: 7, 4: 10}
+QUARTER_ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4}
 NAMED_DATES = {
     "christmas": (12, 25),
     "christmas day": (12, 25),
@@ -440,6 +442,14 @@ def parse_calendar_offset(text: str) -> Optional[int]:
     return sign * months
 
 
+def quarter_start(base: datetime, number: int, year: Optional[int] = None) -> datetime:
+    month = QUARTER_START_MONTHS[number]
+    moment = datetime(year if year is not None else base.year, month, 1)
+    if year is None and moment.date() < base.date():
+        moment = datetime(base.year + 1, month, 1)
+    return moment
+
+
 def shifted_month_day(base: datetime, day: int, shift: int) -> datetime:
     moment = shift_months(midnight_of(base), shift)
     last = calendar.monthrange(moment.year, moment.month)[1]
@@ -621,6 +631,19 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
             if moment.date() < base.date():
                 moment = datetime(base.year + 1, month, day)
             return moment
+    quarter = re.fullmatch(r"q([1-4])(?:\s+(\d{4}))?", keyword)
+    if quarter is None:
+        quarter = re.fullmatch(r"quarter\s+([1-4])(?:\s+(\d{4}))?", keyword)
+    if quarter is None:
+        ordinal_word = re.fullmatch(
+            r"(first|second|third|fourth)\s+quarter(?:\s+(\d{4}))?", keyword
+        )
+        if ordinal_word is not None:
+            quarter = ordinal_word
+    if quarter is not None:
+        number = int(QUARTER_ORDINALS.get(quarter.group(1), quarter.group(1)))
+        year = int(quarter.group(2)) if quarter.group(2) else None
+        return quarter_start(base, number, year)
     named = NAMED_DATES.get(keyword)
     if named is not None:
         moment = datetime(base.year, *named)

@@ -122,6 +122,32 @@ class ParseMomentTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     parse_moment(text)
 
+    def test_named_dates_resolve_to_the_next_occurrence(self):
+        now = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(parse_moment("christmas", now), datetime(2026, 12, 25))
+        self.assertEqual(parse_moment("xmas", now), datetime(2026, 12, 25))
+        self.assertEqual(parse_moment("halloween", now), datetime(2027, 10, 31, 0, 0))
+        self.assertEqual(parse_moment("new year", now), datetime(2027, 1, 1))
+        self.assertEqual(parse_moment("new years day", now), datetime(2027, 1, 1))
+        self.assertEqual(parse_moment("valentines day", now), datetime(2027, 2, 14))
+
+    def test_named_dates_roll_forward_after_the_day_passes(self):
+        now = datetime(2026, 12, 26, 8, 0)
+        self.assertEqual(parse_moment("christmas", now), datetime(2027, 12, 25))
+
+    def test_quarters_resolve_to_the_next_quarter_start(self):
+        now = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(parse_moment("q1", now), datetime(2027, 1, 1))
+        self.assertEqual(parse_moment("q4", now), datetime(2027, 10, 1))
+        self.assertEqual(parse_moment("quarter 2", now), datetime(2027, 4, 1))
+        self.assertEqual(parse_moment("third quarter", now), datetime(2027, 7, 1))
+
+    def test_quarters_accept_an_explicit_year(self):
+        now = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(parse_moment("q4 2026", now), datetime(2026, 10, 1))
+        self.assertEqual(parse_moment("quarter 1 2027", now), datetime(2027, 1, 1))
+        self.assertEqual(parse_moment("second quarter 2028", now), datetime(2028, 4, 1))
+
     def test_month_name_dates(self):
         base = datetime(2026, 11, 9, 12, 0)
         cases = {

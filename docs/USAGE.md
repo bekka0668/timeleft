@@ -369,6 +369,17 @@ A few well-known dates resolve to their next occurrence: `christmas` (or
 $ timeleft --at christmas --countdown year
 ```
 
+### Quarter names
+
+`q1` to `q4`, `quarter 1` to `quarter 4` and `first` to `fourth quarter`
+name the start of that quarter. Without a year the next such start is used;
+write the year to pin it.
+
+```console
+$ timeleft --until q1
+$ timeleft --at "q4 2026" day
+```
+
 ### Month and day names
 
 A month name with a day number names that date. Without a year it means the
