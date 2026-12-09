@@ -240,15 +240,27 @@ def midnight_of(base: datetime, days: int = 0) -> datetime:
     return base.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=days)
 
 
+def weekday_index(text: str) -> Optional[int]:
+    lowered = text.lower()
+    index = WEEK_STARTS.get(lowered)
+    if index is not None:
+        return index
+    if lowered.endswith("s"):
+        return WEEK_STARTS.get(lowered[:-1])
+    return None
+
+
 def weekday_offset(base: datetime, text: str) -> Optional[int]:
-    index = WEEK_STARTS.get(text.lower())
+    index = weekday_index(text)
     if index is None:
         return None
     return (index - base.weekday()) % 7
 
 
 def shift_weekday(base: datetime, name: str, modifier: str) -> int:
-    index = WEEK_STARTS[name]
+    index = weekday_index(name)
+    if index is None:
+        raise ValueError("unknown weekday %r" % name)
     if modifier == "this":
         return index - base.weekday()
     if modifier == "next":
@@ -520,7 +532,8 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
             (
                 word
                 for word in words
-                if word.lower() in DAY_KEYWORDS or word.lower() in WEEK_STARTS
+                if word.lower() in DAY_KEYWORDS
+                or weekday_index(word) is not None
             ),
             None,
         )

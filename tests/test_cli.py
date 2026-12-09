@@ -1060,6 +1060,19 @@ class ParseMomentTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(parse_moment(text, now=base), expected)
 
+    def test_plural_weekdays_mean_the_next_occurrence(self):
+        base = datetime(2026, 11, 11, 12, 0)
+        cases = {
+            "fridays": datetime(2026, 11, 13),
+            "mondays": datetime(2026, 11, 16),
+            "sundays at 9": datetime(2026, 11, 15, 9, 0),
+            "next fridays": datetime(2026, 11, 13),
+            "last tuesdays at 15:00": datetime(2026, 11, 3, 15, 0),
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(parse_moment(text, now=base), expected)
+
     def test_this_weekday(self):
         base = datetime(2026, 11, 11, 12, 0)
         cases = {
