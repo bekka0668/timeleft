@@ -30,6 +30,7 @@ the flag to evaluate the real current moment.
 
 | Period    | Short        | Plural     | In the default report |
 | --------- | ------------ | ---------- | --------------------- |
+| `minute`  | `min`, `mins`| `minutes`  | no - opt in           |
 | `hour`    | `h`, `hr`    | `hours`    | no - opt in           |
 | `day`     | `d`          | `days`     | yes                   |
 | `week`    | `w`, `wk`    | `weeks`    | yes                   |
@@ -38,8 +39,9 @@ the flag to evaluate the real current moment.
 | `year`    | `y`, `yr`    | `years`    | yes                   |
 
 - Case does not matter: `Week`, `WEEK` and `w` are the same period.
-- The longer abbreviations also take a plural `s`: `hrs`, `wks`, `mos`, `qtrs`,
-  `yrs`.
+- The longer abbreviations also take a plural `s`: `mins`, `hrs`, `wks`,
+  `mos`, `qtrs`, `yrs`.
+- `m` stays short for `month`; write `min` or `mins` for minutes.
 - Repeats are printed once, in the order you first named them. Periods can be
   separated by commas instead of spaces: `timeleft day,week`.
 
@@ -49,6 +51,7 @@ the flag to evaluate the real current moment.
 $ timeleft week month               # only these two
 $ timeleft d w y                    # short forms
 $ timeleft days hours               # plurals work too
+$ timeleft minute                   # the current clock minute, opt-in
 $ timeleft hour                     # the current clock hour, opt-in
 $ timeleft day,week                 # commas work as separators too
 ```
