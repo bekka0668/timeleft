@@ -1526,6 +1526,16 @@ class MainTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(out)["periods"][0]["elapsed"], "12h 00m")
 
+    def test_seconds_left_prints_whole_seconds(self):
+        code, out = run_cli("--at", "2026-11-09T12:00", "--seconds-left", "day", "hour")
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "43200\n1800\n")
+
+    def test_seconds_left_with_labels(self):
+        code, out = run_cli("--at", "2026-11-09T12:00", "--seconds-left", "--labels", "day")
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "day 43200\n")
+
     def test_until_prints_remaining(self):
         code, out = run_cli("--at", "2026-11-09T12:00", "--until", "2026-11-10T12:00")
         self.assertEqual(code, 0)

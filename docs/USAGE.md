@@ -66,6 +66,7 @@ $ timeleft day,week                 # commas work as separators too
 | Countdown      | `-c`, `--countdown` | remaining time only, one line per period |
 | Percentage     | `--percent`       | elapsed percentage only                    |
 | Left percent   | `--percent-left`  | percentage still ahead only                |
+| Seconds left   | `--seconds-left`  | remaining seconds, one per line            |
 | Fraction       | `--fraction`      | elapsed share from 0 to 1, one per line    |
 | Elapsed        | `-e`, `--elapsed` | time already spent only                    |
 | Until          | `--until WHEN`    | one line: time left until `WHEN`           |
@@ -75,8 +76,9 @@ $ timeleft day,week                 # commas work as separators too
 | End            | `--end`           | end timestamp of each period, one per line |
 | JSON           | `-j`, `--json`    | structured output                          |
 
-`--countdown`, `--percent`, `--percent-left`, `--fraction`, `--elapsed`,
-`--total`, `--start`, `--end`, `--until` and `--since` are mutually exclusive.
+`--countdown`, `--percent`, `--percent-left`, `--seconds-left`, `--fraction`,
+`--elapsed`, `--total`, `--start`, `--end`, `--until` and `--since` are
+mutually exclusive.
 `--json` takes over the formatting whenever it is present.
 
 ```console
@@ -97,6 +99,10 @@ $ timeleft --at 2026-11-09T12:00 --percent day week
 $ timeleft --at 2026-11-09T12:00 --percent-left day week
 50.0%
 92.9%
+
+$ timeleft --at 2026-11-09T12:00 --seconds-left day week
+43200
+561600
 
 $ timeleft --at 2026-11-09T14:30 --precision 2 --percent-left day
 39.58%
