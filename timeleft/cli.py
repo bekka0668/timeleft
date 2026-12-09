@@ -893,6 +893,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="print only the moment each period ends, one period per line",
     )
     value_output.add_argument(
+        "-u",
         "--until",
         metavar="WHEN",
         help=(
@@ -901,6 +902,7 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     value_output.add_argument(
+        "-s",
         "--since",
         metavar="WHEN",
         help=(

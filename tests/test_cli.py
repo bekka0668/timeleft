@@ -1518,6 +1518,14 @@ class MainTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(out, "1d 00h\n")
 
+    def test_until_and_since_have_short_flags(self):
+        code, out = run_cli("--at", "2026-11-09T12:00", "-u", "eow")
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "6d 12h\n")
+        code, out = run_cli("--at", "2026-11-09T12:00", "-s", "sod")
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "12h 00m\n")
+
     def test_until_accepts_the_same_forms_as_at(self):
         code, out = run_cli("--at", "2026-11-09T12:00", "--until", "in 2 hours")
         self.assertEqual(code, 0)

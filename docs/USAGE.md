@@ -581,13 +581,15 @@ would print, so scripts do not have to subtract it themselves.
 | `-c`  | `--countdown` |
 | `-e`  | `--elapsed`   |
 | `-t`  | `--total`     |
+| `-u`  | `--until`     |
+| `-s`  | `--since`     |
 | `-l`  | `--labels`    |
 | `-w`  | `--width`     |
 | `-V`  | `--version`   |
 | `-h`  | `--help`      |
 
-`--at`, `--until`, `--since`, `--percent`, `--percent-left`,
-`--precision`, `--week-start` and `--watch` have no short form.
+`--at`, `--percent`, `--percent-left`, `--precision`, `--week-start` and
+`--watch` have no short form.
 
 ## Errors and exit codes
 
