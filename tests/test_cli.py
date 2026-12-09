@@ -139,6 +139,11 @@ class ParseMomentTest(unittest.TestCase):
         self.assertEqual(parse_moment("new years day", now), datetime(2027, 1, 1))
         self.assertEqual(parse_moment("valentines day", now), datetime(2027, 2, 14))
 
+    def test_eves_are_named_dates_too(self):
+        now = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(parse_moment("christmas eve", now), datetime(2026, 12, 24))
+        self.assertEqual(parse_moment("new years eve", now), datetime(2026, 12, 31))
+
     def test_named_dates_roll_forward_after_the_day_passes(self):
         now = datetime(2026, 12, 26, 8, 0)
         self.assertEqual(parse_moment("christmas", now), datetime(2027, 12, 25))

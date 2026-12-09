@@ -226,6 +226,9 @@ NAMED_DATES = {
     "halloween": (10, 31),
     "valentine's day": (2, 14),
     "valentines day": (2, 14),
+    "christmas eve": (12, 24),
+    "new year's eve": (12, 31),
+    "new years eve": (12, 31),
 }
 MONTH_DAY = re.compile(
     r"^(?:(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([a-z]+)"
