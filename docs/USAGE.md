@@ -238,6 +238,7 @@ $ timeleft --at 9 day                  # a bare hour from 0 to 23
 $ timeleft --at "tomorrow at 9" day
 $ timeleft --until 24:00                 # the coming midnight
 $ timeleft --at "dec 31 at 24:00" day
+$ timeleft --at now --countdown day      # the current moment
 ```
 
 Half and quarter phrases work too, with or without a day anchor:
@@ -365,7 +366,8 @@ $ timeleft --at "tomorrow morning at 7" day
 ### Named dates
 
 A few well-known dates resolve to their next occurrence: `christmas` (or
-`xmas`), `new year`, `halloween` and `valentine's day`.
+`xmas`), `new year`, `halloween` and `valentine's day`, plus the eves:
+`christmas eve` and `new year's eve`.
 
 ```console
 $ timeleft --at christmas --countdown year

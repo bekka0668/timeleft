@@ -511,6 +511,8 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
     if value.lower().startswith("at "):
         value = value[3:].strip()
     base = now or datetime.now()
+    if value.lower() in ("now", "right now"):
+        return base.replace(microsecond=0)
     if value.lower() in ("24:00", "24:00:00"):
         return midnight_of(base, 1)
     parts = re.split(r"\s+at\s+", value, maxsplit=1, flags=re.IGNORECASE)
