@@ -959,6 +959,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="print only the remaining seconds, one period per line",
     )
     value_output.add_argument(
+        "--seconds-elapsed",
+        action="store_true",
+        help="print only the elapsed seconds, one period per line",
+    )
+    value_output.add_argument(
         "--fraction",
         action="store_true",
         help="print only the elapsed share from 0 to 1, one period per line",
@@ -1193,6 +1198,7 @@ def emit_report(
         or args.fraction
         or args.elapsed
         or args.seconds_left
+        or args.seconds_elapsed
         or args.total
         or args.start
         or args.end
@@ -1206,6 +1212,8 @@ def emit_report(
                 value = "%.*f%%" % (args.precision, 100.0 - row["percent"])
             elif args.seconds_left:
                 value = "%d" % row["remaining_seconds"]
+            elif args.seconds_elapsed:
+                value = "%d" % row["elapsed_seconds"]
             elif args.fraction:
                 value = "%.6f" % row["fraction"]
             elif args.total:

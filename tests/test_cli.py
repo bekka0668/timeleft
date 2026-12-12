@@ -2321,3 +2321,19 @@ class CustomColorThresholdBarTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertNotIn(ANSI_RED, out)
         self.assertEqual(out.count(ANSI_YELLOW), 2)
+
+
+class SecondsElapsedModeTest(unittest.TestCase):
+    def test_seconds_elapsed_mode(self):
+        code, out = run_cli(
+            "--seconds-elapsed", "--at", "2026-11-09T12:00", "day"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(out.strip(), "43200")
+
+    def test_seconds_elapsed_mode_labels(self):
+        code, out = run_cli(
+            "--seconds-elapsed", "--labels", "--at", "2026-11-09T06:00", "day"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(out.strip(), "day 21600")
