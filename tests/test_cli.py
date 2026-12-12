@@ -2282,3 +2282,22 @@ class PipeBarStyleTest(unittest.TestCase):
         )
         self.assertEqual(code, 0)
         self.assertIn("||  ]", out)
+
+
+class MoreNamedDatesTest(unittest.TestCase):
+    def test_more_named_dates(self):
+        base = datetime(2026, 1, 1)
+        cases = {
+            "pi day": datetime(2026, 3, 14),
+            "april fools day": datetime(2026, 4, 1),
+            "juneteenth": datetime(2026, 6, 19),
+            "boxing day": datetime(2026, 12, 26),
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(parse_moment(text, now=base), expected)
+
+    def test_named_dates_roll_into_the_next_year(self):
+        self.assertEqual(
+            parse_moment("pi day", now=datetime(2026, 6, 1)), datetime(2027, 3, 14)
+        )
