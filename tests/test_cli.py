@@ -2387,3 +2387,15 @@ class DateThenMidnightTest(unittest.TestCase):
         self.assertEqual(
             parse_moment("today at 24:00", now=base), datetime(2026, 11, 10)
         )
+
+
+class PercentFractionShortOptionsTest(unittest.TestCase):
+    def test_short_percent_and_fraction(self):
+        code, out = run_cli(
+            "-P", "--at", "2026-11-09T12:00", "day"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(out.strip(), "50.0%")
+        code, out = run_cli("-f", "--at", "2026-11-09T12:00", "day")
+        self.assertEqual(code, 0)
+        self.assertEqual(out.strip(), "0.500000")

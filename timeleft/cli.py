@@ -954,6 +954,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="print only the time left, one period per line",
     )
     value_output.add_argument(
+        "-P",
         "--percent",
         action="store_true",
         help="print only the percentage, one period per line",
@@ -974,6 +975,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="print only the elapsed seconds, one period per line",
     )
     value_output.add_argument(
+        "-f",
         "--fraction",
         action="store_true",
         help="print only the elapsed share from 0 to 1, one period per line",
