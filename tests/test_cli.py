@@ -2399,3 +2399,10 @@ class PercentFractionShortOptionsTest(unittest.TestCase):
         code, out = run_cli("-f", "--at", "2026-11-09T12:00", "day")
         self.assertEqual(code, 0)
         self.assertEqual(out.strip(), "0.500000")
+
+
+class BareEpochTest(unittest.TestCase):
+    def test_bare_epoch_seconds(self):
+        expected = datetime.fromtimestamp(1730000000).replace(microsecond=0)
+        self.assertEqual(parse_moment("1730000000"), expected)
+        self.assertEqual(parse_moment("1730000000000"), expected)

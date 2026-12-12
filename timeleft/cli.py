@@ -527,6 +527,11 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
         return base.replace(microsecond=0)
     if value.lower() in ("24:00", "24:00:00"):
         return midnight_of(base, 1)
+    if re.fullmatch(r"-?\d{10,}", value):
+        seconds = float(value)
+        if abs(seconds) >= 1e11:
+            seconds /= 1000.0
+        return datetime.fromtimestamp(seconds).replace(microsecond=0)
     late_midnight = re.fullmatch(
         r"(.+?)\s+(?:at\s+)?24:00(?::00)?", value, re.IGNORECASE
     )
