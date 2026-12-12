@@ -2373,3 +2373,17 @@ class DaypartClockTest(unittest.TestCase):
             parse_moment("tomorrow lunchtime", now=base),
             datetime(2026, 11, 10, 12, 0),
         )
+
+
+class DateThenMidnightTest(unittest.TestCase):
+    def test_date_followed_by_24_00(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_moment("today 24:00", now=base), datetime(2026, 11, 10)
+        )
+        self.assertEqual(
+            parse_moment("friday 24:00", now=base), datetime(2026, 11, 14)
+        )
+        self.assertEqual(
+            parse_moment("today at 24:00", now=base), datetime(2026, 11, 10)
+        )

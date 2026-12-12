@@ -527,6 +527,11 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
         return base.replace(microsecond=0)
     if value.lower() in ("24:00", "24:00:00"):
         return midnight_of(base, 1)
+    late_midnight = re.fullmatch(
+        r"(.+?)\s+(?:at\s+)?24:00(?::00)?", value, re.IGNORECASE
+    )
+    if late_midnight is not None:
+        return midnight_of(parse_moment(late_midnight.group(1).strip(), now=base), 1)
     parts = re.split(r"\s+at\s+", value, maxsplit=1, flags=re.IGNORECASE)
     if len(parts) == 2 and parts[1].strip() in ("24:00", "24:00:00"):
         return midnight_of(parse_moment(parts[0].strip(), now=base), 1)
