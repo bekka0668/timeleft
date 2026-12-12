@@ -34,7 +34,8 @@ WEEKDAY_NAMES = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturd
 WEEK_STARTS = {name: index for index, name in enumerate(WEEKDAY_NAMES)}
 WEEK_STARTS.update({name[:3]: index for index, name in enumerate(WEEKDAY_NAMES)})
 WEEK_STARTS.update({"tues": 1, "weds": 2, "thur": 3, "thurs": 3})
-WEEK_STARTS.update({str(index + 1): index for index in range(7)})
+WEEK_START_NUMBERS = {str(index + 1): index for index in range(7)}
+WEEK_START_CHOICES = {**WEEK_STARTS, **WEEK_START_NUMBERS}
 PERIOD_ALIASES = {period[0]: period for period in ALL_PERIODS}
 PERIOD_ALIASES.update(
     {
@@ -1047,7 +1048,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--week-start",
         type=str.lower,
-        choices=WEEK_STARTS,
+        choices={**WEEK_STARTS, **WEEK_START_NUMBERS},
         default="monday",
         metavar="DAY",
         help="first day of the week as a weekday name, its first three letters or 1-7 for Monday-Sunday (default: monday)",
@@ -1263,7 +1264,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not 0.0 <= args.warn < args.crit <= 100.0:
         parser.error("--warn and --crit need 0 <= warn < crit <= 100")
 
-    week_start = WEEK_STARTS[args.week_start]
+    week_start = WEEK_START_CHOICES[args.week_start]
     selected = args.periods or list(PERIODS)
     periods: List[str] = []
     for group in selected:
