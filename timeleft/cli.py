@@ -515,8 +515,9 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
         if abs(seconds) >= 1e11:
             seconds /= 1000.0
         return datetime.fromtimestamp(seconds).replace(microsecond=0)
-    if value.lower().startswith("at "):
-        value = value[3:].strip()
+    for prefix in ("at ", "on "):
+        if value.lower().startswith(prefix):
+            value = value[len(prefix):].strip()
     base = now or datetime.now()
     if value.lower() in ("now", "right now"):
         return base.replace(microsecond=0)

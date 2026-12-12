@@ -2337,3 +2337,15 @@ class SecondsElapsedModeTest(unittest.TestCase):
         )
         self.assertEqual(code, 0)
         self.assertEqual(out.strip(), "day 21600")
+
+
+class OnPrefixTest(unittest.TestCase):
+    def test_on_prefix_is_ignored(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_moment("on friday", now=base), datetime(2026, 11, 13)
+        )
+        self.assertEqual(
+            parse_moment("on 2026-12-25 15:30", now=base),
+            datetime(2026, 12, 25, 15, 30),
+        )
