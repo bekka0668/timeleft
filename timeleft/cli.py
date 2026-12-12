@@ -929,6 +929,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="draw the last bar cell as a partial block for a smoother bar",
     )
     parser.add_argument(
+        "-b",
         "--bar-style",
         choices=tuple(BAR_STYLES),
         default=None,

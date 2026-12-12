@@ -2301,3 +2301,12 @@ class MoreNamedDatesTest(unittest.TestCase):
         self.assertEqual(
             parse_moment("pi day", now=datetime(2026, 6, 1)), datetime(2027, 3, 14)
         )
+
+
+class ShortBarStyleTest(unittest.TestCase):
+    def test_b_short_option_picks_the_bar_style(self):
+        code, out = run_cli(
+            "-b", "dot", "--width", "4", "--at", "2026-11-09T12:00", "day"
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("\u25cf\u25cf\u25cb\u25cb", out)
