@@ -2249,3 +2249,27 @@ class LastWeekendMomentTest(unittest.TestCase):
     def test_last_weekend_is_the_previous_saturday(self):
         monday = datetime(2026, 11, 9, 12, 0)
         self.assertEqual(parse_moment("last weekend", monday), datetime(2026, 11, 7))
+
+
+class NumericWeekStartTest(unittest.TestCase):
+    def test_numeric_week_start(self):
+        code, out = run_cli(
+            "--week-start", "7", "--at", "2026-12-09T12:00", "--json", "week"
+        )
+        self.assertEqual(code, 0)
+        row = json.loads(out)["periods"][0]
+        self.assertEqual(row["start"], "2026-12-06T00:00:00")
+
+    def test_numeric_week_start_counts_from_monday(self):
+        code, out = run_cli(
+            "--week-start", "1", "--at", "2026-12-09T12:00", "--json", "week"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)["periods"][0]["start"], "2026-12-07T00:00:00")
+
+    def test_out_of_range_numeric_week_start_is_rejected(self):
+        err = io.StringIO()
+        with redirect_stderr(err):
+            with self.assertRaises(SystemExit):
+                main(["--week-start", "8"])
+        self.assertIn("invalid choice", err.getvalue())

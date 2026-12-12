@@ -34,6 +34,7 @@ WEEKDAY_NAMES = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturd
 WEEK_STARTS = {name: index for index, name in enumerate(WEEKDAY_NAMES)}
 WEEK_STARTS.update({name[:3]: index for index, name in enumerate(WEEKDAY_NAMES)})
 WEEK_STARTS.update({"tues": 1, "weds": 2, "thur": 3, "thurs": 3})
+WEEK_STARTS.update({str(index + 1): index for index in range(7)})
 PERIOD_ALIASES = {period[0]: period for period in ALL_PERIODS}
 PERIOD_ALIASES.update(
     {
@@ -1049,7 +1050,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=WEEK_STARTS,
         default="monday",
         metavar="DAY",
-        help="first day of the week, any weekday name or its first three letters (default: monday)",
+        help="first day of the week as a weekday name, its first three letters or 1-7 for Monday-Sunday (default: monday)",
     )
     parser.add_argument(
         "--watch",
