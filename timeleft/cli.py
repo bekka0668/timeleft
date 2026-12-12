@@ -177,6 +177,10 @@ DAY_PHRASES = {
 }
 NAMED_CLOCKS = {"noon": (12, 0, 0), "midday": (12, 0, 0), "midnight": (0, 0, 0)}
 DAYPART_CLOCKS = {
+    "dawn": (6, 0, 0),
+    "lunchtime": (12, 0, 0),
+    "lunch": (12, 0, 0),
+    "dusk": (18, 0, 0),
     "morning": (9, 0, 0),
     "afternoon": (15, 0, 0),
     "evening": (19, 0, 0),

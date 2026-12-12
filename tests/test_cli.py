@@ -2359,3 +2359,17 @@ class TrailingPeriodTest(unittest.TestCase):
             parse_moment("christmas.", now=base), datetime(2026, 12, 25)
         )
         self.assertEqual(parse_moment("5 p.m.", now=base), datetime(2026, 11, 9, 17, 0))
+
+
+class DaypartClockTest(unittest.TestCase):
+    def test_new_dayparts(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(parse_moment("dawn", now=base), datetime(2026, 11, 9, 6, 0))
+        self.assertEqual(
+            parse_moment("lunchtime", now=base), datetime(2026, 11, 9, 12, 0)
+        )
+        self.assertEqual(parse_moment("dusk", now=base), datetime(2026, 11, 9, 18, 0))
+        self.assertEqual(
+            parse_moment("tomorrow lunchtime", now=base),
+            datetime(2026, 11, 10, 12, 0),
+        )
