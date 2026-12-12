@@ -721,6 +721,14 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
             second=clock[2],
             microsecond=0,
         )
+    iso_week = re.fullmatch(
+        r"(?:iso\s+)?week\s+(\d{1,2})(?:\s+(?:of\s+)?(\d{4}))?",
+        value,
+        re.IGNORECASE,
+    )
+    if iso_week is not None:
+        year = int(iso_week.group(2) or base.year)
+        return datetime.fromisocalendar(year, int(iso_week.group(1)), 1)
     week_date = re.fullmatch(r"(\d{4})-W(\d{1,2})(?:-(\d))?", value, re.IGNORECASE)
     if week_date is not None:
         year, week, weekday = week_date.groups()

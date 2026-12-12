@@ -2406,3 +2406,19 @@ class BareEpochTest(unittest.TestCase):
         expected = datetime.fromtimestamp(1730000000).replace(microsecond=0)
         self.assertEqual(parse_moment("1730000000"), expected)
         self.assertEqual(parse_moment("1730000000000"), expected)
+
+
+class IsoWeekNameTest(unittest.TestCase):
+    def test_week_number_resolves_to_its_monday(self):
+        base = datetime(2026, 1, 1)
+        self.assertEqual(parse_moment("week 46", now=base), datetime(2026, 11, 9))
+        self.assertEqual(
+            parse_moment("week 46 of 2025", now=base), datetime(2025, 11, 10)
+        )
+        self.assertEqual(
+            parse_moment("iso week 1 2027", now=base), datetime(2027, 1, 4)
+        )
+
+    def test_bad_week_number_is_rejected(self):
+        with self.assertRaises(ValueError):
+            parse_moment("week 54", now=datetime(2026, 1, 1))
