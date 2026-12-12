@@ -55,7 +55,10 @@ PERIOD_CHOICES = ", ".join(
     )
     for period in ALL_PERIODS
 )
-RELATIVE_UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800}
+RELATIVE_UNITS = {
+    "s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800,
+    "fortnight": 1209600, "fortnights": 1209600,
+}
 WATCH_UNITS = {"": 1.0, "s": 1.0, "m": 60.0, "h": 3600.0}
 CALENDAR_UNITS = {
     "mo": 1, "mon": 1, "month": 1, "months": 1,
@@ -484,7 +487,7 @@ def shift_months(moment: datetime, months: int) -> datetime:
 
 def parse_signed_offset(text: str, base: datetime) -> Optional[datetime]:
     compact = re.sub(
-        r"(\d)\s+(?=(?:months?|mon|mo|quarters?|qtrs?|years?|yr|y)\b)",
+        r"(\d)\s+(?=(?:months?|mon|mo|quarters?|qtrs?|years?|yr|y|fortnights?)\b)",
         r"\1",
         text,
         flags=re.IGNORECASE,

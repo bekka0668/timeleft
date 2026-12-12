@@ -2422,3 +2422,14 @@ class IsoWeekNameTest(unittest.TestCase):
     def test_bad_week_number_is_rejected(self):
         with self.assertRaises(ValueError):
             parse_moment("week 54", now=datetime(2026, 1, 1))
+
+
+class FortnightOffsetTest(unittest.TestCase):
+    def test_signed_fortnight_offset(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_moment("+1fortnight", now=base), datetime(2026, 11, 23, 12, 0)
+        )
+        self.assertEqual(
+            parse_moment("-2 fortnights", now=base), datetime(2026, 10, 12, 12, 0)
+        )
