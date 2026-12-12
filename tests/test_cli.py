@@ -2462,3 +2462,14 @@ class WeekdayOfPeriodTest(unittest.TestCase):
         base = datetime(2026, 11, 9, 12, 0)
         with self.assertRaises(ValueError):
             parse_moment("fifth monday of next month", now=base)
+
+
+class IsoWeekClockTest(unittest.TestCase):
+    def test_iso_week_date_with_clock(self):
+        self.assertEqual(
+            parse_moment("2026-W46-1T09:30"), datetime(2026, 11, 9, 9, 30)
+        )
+        self.assertEqual(
+            parse_moment("2026-w46-7T23:59:58"),
+            datetime(2026, 11, 15, 23, 59, 58),
+        )
