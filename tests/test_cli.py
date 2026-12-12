@@ -2310,3 +2310,14 @@ class ShortBarStyleTest(unittest.TestCase):
         )
         self.assertEqual(code, 0)
         self.assertIn("\u25cf\u25cf\u25cb\u25cb", out)
+
+
+class CustomColorThresholdBarTest(unittest.TestCase):
+    def test_bar_uses_custom_thresholds(self):
+        code, out = run_cli(
+            "--color", "always", "--warn", "10", "--crit", "90",
+            "--at", "2026-11-09T20:24", "day",
+        )
+        self.assertEqual(code, 0)
+        self.assertNotIn(ANSI_RED, out)
+        self.assertEqual(out.count(ANSI_YELLOW), 2)

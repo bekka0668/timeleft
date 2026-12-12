@@ -872,7 +872,7 @@ def format_row(
         )
     bar = render_bar(row["fraction"], width, bar_style, partial)
     if color:
-        bar = color_code(row["percent"]) + bar + ANSI_RESET
+        bar = color_code(row["percent"], warn, crit) + bar + ANSI_RESET
     return "%-7s [%s] %s  %s left" % (
         row["period"],
         bar,
