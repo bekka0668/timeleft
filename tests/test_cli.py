@@ -2349,3 +2349,13 @@ class OnPrefixTest(unittest.TestCase):
             parse_moment("on 2026-12-25 15:30", now=base),
             datetime(2026, 12, 25, 15, 30),
         )
+
+
+class TrailingPeriodTest(unittest.TestCase):
+    def test_trailing_period_is_ignored(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(parse_moment("tomorrow.", now=base), datetime(2026, 11, 10))
+        self.assertEqual(
+            parse_moment("christmas.", now=base), datetime(2026, 12, 25)
+        )
+        self.assertEqual(parse_moment("5 p.m.", now=base), datetime(2026, 11, 9, 17, 0))

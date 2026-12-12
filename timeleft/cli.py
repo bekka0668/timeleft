@@ -508,7 +508,7 @@ def parse_signed_offset(text: str, base: datetime) -> Optional[datetime]:
 
 
 def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
-    value = text.strip()
+    value = text.strip().rstrip(".")
     epoch = re.fullmatch(r"@(-?\d+(?:\.\d+)?)", value)
     if epoch is not None:
         seconds = float(epoch.group(1))
