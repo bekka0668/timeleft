@@ -225,6 +225,12 @@ MONTH_NAMES.update({name[:3]: index for name, index in list(MONTH_NAMES.items())
 MONTH_NAMES["sept"] = 9
 QUARTER_START_MONTHS = {1: 1, 2: 4, 3: 7, 4: 10}
 QUARTER_ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4}
+ORDINAL_WORDS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5}
+WEEKDAY_OF_PERIOD = re.compile(
+    r"(first|second|third|fourth|fifth|last)\s+([a-z]+)\s+of\s+"
+    r"(?:(next|last|this)\s+)?(month|year)",
+    re.IGNORECASE,
+)
 NAMED_DATES = {
     "christmas": (12, 25),
     "christmas day": (12, 25),
@@ -598,6 +604,32 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
     ahead = weekday_offset(base, keyword)
     if ahead is not None:
         return midnight_of(base, ahead)
+    ordinal_weekday = WEEKDAY_OF_PERIOD.fullmatch(value)
+    if ordinal_weekday is not None:
+        index = weekday_index(ordinal_weekday.group(2))
+        if index is None:
+            raise ValueError("unknown weekday %r" % ordinal_weekday.group(2))
+        ordinal_word = ordinal_weekday.group(1).lower()
+        modifier = (ordinal_weekday.group(3) or "this").lower()
+        unit = ordinal_weekday.group(4).lower()
+        shift = 1 if modifier == "next" else -1 if modifier == "last" else 0
+        anchor = shift_months(base, shift * (12 if unit == "year" else 1))
+        year = anchor.year
+        if unit == "month":
+            month = anchor.month
+        else:
+            month = 12 if ordinal_word == "last" else 1
+        if ordinal_word == "last":
+            last = datetime(year, month, calendar.monthrange(year, month)[1])
+            return last - timedelta(days=(last.weekday() - index) % 7)
+        day = 1 + (index - datetime(year, month, 1).weekday()) % 7
+        day += 7 * (ORDINAL_WORDS[ordinal_weekday.group(1).lower()] - 1)
+        if day > calendar.monthrange(year, month)[1]:
+            raise ValueError(
+                "that weekday does not occur in %s %d"
+                % (calendar.month_name[month], year)
+            )
+        return datetime(year, month, day)
     words = value.split()
     if len(words) >= 2:
         anchor_word = next(
