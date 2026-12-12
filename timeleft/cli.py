@@ -244,6 +244,7 @@ NAMED_DATES = {
     "pi day": (3, 14),
     "juneteenth": (6, 19),
     "boxing day": (12, 26),
+    "leap day": (2, 29),
     "valentine's day": (2, 14),
     "valentines day": (2, 14),
     "christmas eve": (12, 24),
@@ -720,10 +721,14 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
         return quarter_start(base, number, year)
     named = NAMED_DATES.get(keyword)
     if named is not None:
-        moment = datetime(base.year, *named)
-        if moment.date() < base.date():
-            moment = datetime(base.year + 1, *named)
-        return moment
+        for offset in range(9):
+            try:
+                moment = datetime(base.year + offset, *named)
+            except ValueError:
+                continue
+            if moment.date() >= base.date():
+                return moment
+        raise ValueError("no such date")
     month = MONTH_NAMES.get(keyword)
     if month is not None:
         moment = datetime(base.year, month, 1)

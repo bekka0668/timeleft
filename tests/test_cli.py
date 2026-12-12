@@ -2484,3 +2484,19 @@ class ClockOnDayTest(unittest.TestCase):
         self.assertEqual(
             parse_moment("noon on tomorrow", now=base), datetime(2026, 11, 10, 12, 0)
         )
+
+
+class LeapDayTest(unittest.TestCase):
+    def test_leap_day_skips_common_years(self):
+        self.assertEqual(
+            parse_moment("leap day", now=datetime(2026, 1, 1)), datetime(2028, 2, 29)
+        )
+        self.assertEqual(
+            parse_moment("leap day", now=datetime(2028, 3, 1)), datetime(2032, 2, 29)
+        )
+
+    def test_named_dates_still_roll_forward(self):
+        self.assertEqual(
+            parse_moment("christmas", now=datetime(2026, 12, 26)),
+            datetime(2027, 12, 25),
+        )
