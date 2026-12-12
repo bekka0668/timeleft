@@ -928,7 +928,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=tuple(BAR_STYLES),
         default=None,
         metavar="STYLE",
-        help="bar characters: unicode, ascii, dot or line (default: unicode)",
+        help="bar characters: %s (default: unicode)" % ", ".join(BAR_STYLES),
     )
     value_output = parser.add_mutually_exclusive_group()
     value_output.add_argument(

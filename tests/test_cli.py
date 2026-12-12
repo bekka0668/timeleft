@@ -2273,3 +2273,12 @@ class NumericWeekStartTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 main(["--week-start", "8"])
         self.assertIn("invalid choice", err.getvalue())
+
+
+class PipeBarStyleTest(unittest.TestCase):
+    def test_pipe_bar_style(self):
+        code, out = run_cli(
+            "--bar-style", "pipe", "--width", "4", "--at", "2026-11-09T12:00", "day"
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("||  ]", out)
