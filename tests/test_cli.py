@@ -2473,3 +2473,14 @@ class IsoWeekClockTest(unittest.TestCase):
             parse_moment("2026-w46-7T23:59:58"),
             datetime(2026, 11, 15, 23, 59, 58),
         )
+
+
+class ClockOnDayTest(unittest.TestCase):
+    def test_clock_before_on_day(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_moment("9:30 on friday", now=base), datetime(2026, 11, 13, 9, 30)
+        )
+        self.assertEqual(
+            parse_moment("noon on tomorrow", now=base), datetime(2026, 11, 10, 12, 0)
+        )

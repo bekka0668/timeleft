@@ -541,6 +541,14 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
         if abs(seconds) >= 1e11:
             seconds /= 1000.0
         return datetime.fromtimestamp(seconds).replace(microsecond=0)
+    clock_on_day = re.fullmatch(r"(.+?)\s+on\s+(.+)", value, re.IGNORECASE)
+    if clock_on_day is not None:
+        clock = parse_clock_time(clock_on_day.group(1))
+        if clock is not None:
+            day = parse_moment(clock_on_day.group(2), now=base)
+            return day.replace(
+                hour=clock[0], minute=clock[1], second=clock[2], microsecond=0
+            )
     late_midnight = re.fullmatch(
         r"(.+?)\s+(?:at\s+)?24:00(?::00)?", value, re.IGNORECASE
     )
