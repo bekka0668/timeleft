@@ -2433,3 +2433,32 @@ class FortnightOffsetTest(unittest.TestCase):
         self.assertEqual(
             parse_moment("-2 fortnights", now=base), datetime(2026, 10, 12, 12, 0)
         )
+
+
+class WeekdayOfPeriodTest(unittest.TestCase):
+    def test_nth_weekday_of_month(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_moment("second tuesday of this month", now=base),
+            datetime(2026, 11, 10),
+        )
+        self.assertEqual(
+            parse_moment("first monday of next month", now=base),
+            datetime(2026, 12, 7),
+        )
+
+    def test_last_weekday_of_period(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_moment("last friday of this month", now=base),
+            datetime(2026, 11, 27),
+        )
+        self.assertEqual(
+            parse_moment("last sunday of next year", now=base),
+            datetime(2027, 12, 26),
+        )
+
+    def test_missing_nth_weekday_is_rejected(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        with self.assertRaises(ValueError):
+            parse_moment("fifth monday of next month", now=base)
