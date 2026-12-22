@@ -71,6 +71,11 @@ TWELVE_HOUR = re.compile(
     r"^(\d{1,2})(?:[.:](\d{2}))?(?:[.:](\d{2}))?\s*([ap])(?:\.?m\.?)?$", re.IGNORECASE
 )
 OCLOCK = re.compile(r"^(\d{1,2})\s*o\s*'?\s*clock\s*([ap])?\.?m?\.?$", re.IGNORECASE)
+CLOCK_IN_DAYPART = re.compile(
+    r"^(\d{1,2})(?:[.:](\d{2}))?(?::(\d{2}))?\s+(?:in\s+the|at)\s+"
+    r"(morning|afternoon|evening|night)$",
+    re.IGNORECASE,
+)
 BARE_HOUR = re.compile(r"^(\d{1,2})$")
 WORD_NUMBER = re.compile(
     r"\b(twenty|thirty|forty|fifty|one|two|three|four|five|six|seven|eight|nine|ten"
@@ -400,6 +405,16 @@ def parse_clock_time(text: str) -> Optional[Tuple[int, int, int]]:
     if named is not None:
         return named
     text = spell_numbers(text)
+    in_daypart = CLOCK_IN_DAYPART.match(text)
+    if in_daypart is not None:
+        hour = int(in_daypart.group(1))
+        minute = int(in_daypart.group(2) or 0)
+        second = int(in_daypart.group(3) or 0)
+        if not 1 <= hour <= 12 or minute > 59 or second > 59:
+            return None
+        if in_daypart.group(4).lower() == "morning":
+            return (hour % 12, minute, second)
+        return (hour % 12 + 12, minute, second)
     oclock = OCLOCK.match(text)
     if oclock is not None:
         hour = int(oclock.group(1))
@@ -699,34 +714,37 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
             modifiers = [
                 word.lower() for word in words if word.lower() in WEEKDAY_MODIFIERS
             ]
-            clock_words = [
-                word
-                for word in words
-                if word.lower() not in (lowered, "at")
-                and word.lower() not in WEEKDAY_MODIFIERS
-            ]
-            daypart = next(
-                (
-                    DAYPART_CLOCKS[word.lower()]
-                    for word in clock_words
-                    if word.lower() in DAYPART_CLOCKS
-                ),
-                None,
-            )
-            plain_clock_words = [
-                word for word in clock_words if word.lower() not in DAYPART_CLOCKS
-            ]
-            if daypart is not None and plain_clock_words:
-                raise ValueError("expected one clock time next to %r" % anchor_word)
-            clock = daypart
+            clock_words = []
+            for index, word in enumerate(words):
+                if word.lower() in (lowered,) or word.lower() in WEEKDAY_MODIFIERS:
+                    continue
+                if word.lower() == "at":
+                    following = words[index + 1].lower() if index + 1 < len(words) else ""
+                    if following not in DAYPART_CLOCKS:
+                        continue
+                clock_words.append(word)
+            clock = parse_clock_time(" ".join(clock_words)) if clock_words else None
             if clock is None:
-                clock = (
-                    parse_clock_time(" ".join(plain_clock_words))
-                    if plain_clock_words
-                    else None
+                daypart = next(
+                    (
+                        DAYPART_CLOCKS[word.lower()]
+                        for word in clock_words
+                        if word.lower() in DAYPART_CLOCKS
+                    ),
+                    None,
                 )
-            if plain_clock_words and clock is None:
-                raise ValueError("expected a clock time next to %r" % anchor_word)
+                plain_clock_words = [
+                    word
+                    for word in clock_words
+                    if word.lower() not in DAYPART_CLOCKS and word.lower() != "at"
+                ]
+                if daypart is not None and plain_clock_words:
+                    raise ValueError("expected one clock time next to %r" % anchor_word)
+                clock = daypart
+                if clock is None and plain_clock_words:
+                    clock = parse_clock_time(" ".join(plain_clock_words))
+                if plain_clock_words and clock is None:
+                    raise ValueError("expected a clock time next to %r" % anchor_word)
             if lowered in DAY_KEYWORDS:
                 days = DAY_KEYWORDS[lowered]
             else:

@@ -266,6 +266,17 @@ $ timeleft --at "five o'clock" day
 $ timeleft --at "tomorrow half past seven" day
 ```
 
+An hour can also name its half of the day with `in the morning`,
+`in the afternoon`, `in the evening` or `at night`:
+
+```console
+$ timeleft --at "9 in the morning" day
+$ timeleft --at "9:30 in the evening" day
+$ timeleft --at "10 at night" day
+$ timeleft --at "tomorrow 9 in the morning" day
+$ timeleft --at "next friday at 7 in the evening" day
+```
+
 ### Offsets from now
 
 A sign followed by one or more number+unit pairs. Units are `s`, `m`, `h`,

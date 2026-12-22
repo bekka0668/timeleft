@@ -105,3 +105,54 @@ class SpelledDayOfMonthTest(unittest.TestCase):
             parse_moment("first of notamonth", now=base)
         with self.assertRaises(ValueError):
             parse_moment("thirty first of april", now=base)
+
+
+class ClockInDaypartTest(unittest.TestCase):
+    def test_clock_hour_with_a_named_half_of_day(self):
+        base = datetime(2026, 6, 10, 14, 30)
+        cases = {
+            "9 in the morning": datetime(2026, 6, 10, 9, 0),
+            "nine in the morning": datetime(2026, 6, 10, 9, 0),
+            "9:30 in the evening": datetime(2026, 6, 10, 21, 30),
+            "7 in the afternoon": datetime(2026, 6, 10, 19, 0),
+            "10 at night": datetime(2026, 6, 10, 22, 0),
+            "12 in the morning": datetime(2026, 6, 10, 0, 0),
+            "12 in the afternoon": datetime(2026, 6, 10, 12, 0),
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(parse_target(text, base), expected)
+
+    def test_clock_in_daypart_combines_with_a_day_anchor(self):
+        base = datetime(2026, 6, 10, 14, 30)
+        cases = {
+            "tomorrow at 9 in the morning": datetime(2026, 6, 11, 9, 0),
+            "tomorrow 9 in the morning": datetime(2026, 6, 11, 9, 0),
+            "9 in the morning tomorrow": datetime(2026, 6, 11, 9, 0),
+            "next friday at 7 in the evening": datetime(2026, 6, 12, 19, 0),
+            "tomorrow 10 at night": datetime(2026, 6, 11, 22, 0),
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(parse_target(text, base), expected)
+
+    def test_existing_daypart_forms_still_work(self):
+        base = datetime(2026, 6, 10, 14, 30)
+        cases = {
+            "tomorrow morning": datetime(2026, 6, 11, 9, 0),
+            "tomorrow night": datetime(2026, 6, 11, 22, 0),
+            "friday night": datetime(2026, 6, 12, 22, 0),
+            "tomorrow at 9": datetime(2026, 6, 11, 9, 0),
+            "tomorrow at noon": datetime(2026, 6, 11, 12, 0),
+            "tomorrow morning at 7": datetime(2026, 6, 11, 7, 0),
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(parse_target(text, base), expected)
+
+    def test_clock_in_daypart_rejects_bad_hours_and_minutes(self):
+        base = datetime(2026, 6, 10, 14, 30)
+        for text in ("0 in the morning", "13 in the morning", "9:75 in the morning"):
+            with self.subTest(text=text):
+                with self.assertRaises(ValueError):
+                    parse_target(text, base)
