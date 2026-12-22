@@ -15,6 +15,8 @@ BAR_STYLES = {
     "pipe": ("|", " "),
     "shade": ("\u2593", "\u2591"),
     "blocks": ("\u25b0", "\u25b1"),
+    "diamonds": ("\u25c6", "\u25c7"),
+    "arrows": ("\u25b6", "\u25b7"),
 }
 
 PARTIAL_STEPS = (
