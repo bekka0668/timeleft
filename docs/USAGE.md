@@ -154,12 +154,18 @@ $ timeleft --at 2026-11-09T14:30 --format '{{{period}}}={fraction}' day
 {day}=0.604167
 ```
 
-Available placeholders are `{period}`, `{remaining}`, `{remaining_seconds}`,
-`{percent}`, `{percent_left}` and `{fraction}`. They carry the same values as
-the matching value-only modes: `{percent}` and `{percent_left}` use
-`--precision`, `{fraction}` always has six decimals, and `{remaining_seconds}`
-is a whole number. Placeholders are preformatted text, so a format spec pads or
-aligns the result, e.g. `{percent:>8}`.
+Available placeholders are `{period}`, `{start}`, `{end}`, `{total_seconds}`,
+`{total}`, `{fraction}`, `{percent}`, `{percent_left}`, `{elapsed_seconds}`,
+`{elapsed}`, `{remaining_seconds}` and `{remaining}`. They carry the same
+values as the JSON fields and the matching value-only modes: `{percent}` and
+`{percent_left}` use `--precision`, `{fraction}` always has six decimals, and
+the `*_seconds` fields are whole numbers. Placeholders are preformatted text,
+so a format spec pads or aligns the result, e.g. `{percent:>8}`.
+
+```console
+$ timeleft --at 2026-11-09T12:00 --format '{start} -> {end}: {elapsed} of {total} ({percent}%)' day
+2026-11-09T00:00:00 -> 2026-11-10T00:00:00: 12h 00m of 1d 00h (50.0%)
+```
 
 `--format` cannot be combined with the other value-only modes or with
 `--until`/`--since`; `--json` takes over when both are given. An unknown

@@ -145,6 +145,48 @@ class FormatModeTest(unittest.TestCase):
                 self.assertTrue(err.startswith("usage:"))
                 self.assertIn("timeleft: error:", err)
 
+    def test_format_exposes_boundaries_and_totals(self):
+        code, out = run_cli(
+            "--at",
+            "2026-11-09T12:00",
+            "--format",
+            "{start} -> {end} ({elapsed} / {total}, "
+            "{elapsed_seconds}/{total_seconds}s)",
+            "day",
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            out,
+            "2026-11-09T00:00:00 -> 2026-11-10T00:00:00 "
+            "(12h 00m / 1d 00h, 43200/86400s)\n",
+        )
+
+    def test_format_values_match_the_value_modes(self):
+        pairs = (
+            ("{start}", "--start"),
+            ("{end}", "--end"),
+            ("{total}", "--total"),
+            ("{elapsed}", "--elapsed"),
+            ("{elapsed_seconds}", "--seconds-elapsed"),
+            ("{remaining}", "--countdown"),
+            ("{remaining_seconds}", "--seconds-left"),
+            ("{percent}", "--percent"),
+            ("{percent_left}", "--percent-left"),
+        )
+        for placeholder, flag in pairs:
+            with self.subTest(placeholder=placeholder):
+                code, template_out = run_cli(
+                    "--at", "2026-11-09T14:30", "--format", placeholder, "day"
+                )
+                self.assertEqual(code, 0)
+                code, flag_out = run_cli(
+                    "--at", "2026-11-09T14:30", flag, "day"
+                )
+                self.assertEqual(code, 0)
+                if placeholder in ("{percent}", "{percent_left}"):
+                    flag_out = flag_out.rstrip("%\n") + "\n"
+                self.assertEqual(template_out, flag_out)
+
     def test_format_rejects_unknown_placeholder(self):
         code, out, err = run_cli_checked(
             "--at", "2026-11-09T12:00", "--format", "{period} {bogus}", "day"

@@ -1329,11 +1329,17 @@ def parse_reason(error: ValueError, fallback: str) -> str:
 def template_values(row, precision: int):
     return {
         "period": row["period"],
-        "remaining": row["remaining"],
-        "remaining_seconds": "%d" % row["remaining_seconds"],
+        "start": row["start"],
+        "end": row["end"],
+        "total_seconds": "%d" % row["total_seconds"],
+        "total": row["total"],
+        "fraction": "%.6f" % row["fraction"],
         "percent": "%.*f" % (precision, row["percent"]),
         "percent_left": "%.*f" % (precision, row["percent_left"]),
-        "fraction": "%.6f" % row["fraction"],
+        "elapsed_seconds": "%d" % row["elapsed_seconds"],
+        "elapsed": row["elapsed"],
+        "remaining_seconds": "%d" % row["remaining_seconds"],
+        "remaining": row["remaining"],
     }
 
 
