@@ -15,6 +15,12 @@ BAR_STYLES = {
     "pipe": ("|", " "),
     "shade": ("\u2593", "\u2591"),
     "blocks": ("\u25b0", "\u25b1"),
+    "diamonds": ("\u25c6", "\u25c7"),
+    "arrows": ("\u25b6", "\u25b7"),
+    "squares": ("\u25a0", "\u25a1"),
+    "triangles": ("\u25b2", "\u25b3"),
+    "plus": ("\u271a", "\u2715"),
+    "hearts": ("\u2665", "\u2661"),
 }
 
 PARTIAL_STEPS = (
@@ -114,7 +120,9 @@ def render_bar(
     try:
         fill, empty = BAR_STYLES[style]
     except KeyError:
-        raise ValueError("unknown bar style %r" % (style,)) from None
+        raise ValueError(
+            "unknown bar style %r (choose from %s)" % (style, ", ".join(BAR_STYLES))
+        ) from None
     clamped = min(max(fraction, 0.0), 1.0)
     scaled = clamped * width
     filled = int(scaled)
