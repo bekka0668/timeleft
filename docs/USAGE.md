@@ -74,11 +74,12 @@ $ timeleft day,week                 # commas work as separators too
 | Total          | `--total`         | total length of each period, one per line  |
 | Start          | `--start`         | start timestamp of each period, one per line |
 | End            | `--end`           | end timestamp of each period, one per line |
+| Template       | `-F`, `--format TEMPLATE` | each period rendered through `TEMPLATE` |
 | JSON           | `-j`, `--json`    | structured output                          |
 
 `--countdown`, `--percent`, `--percent-left`, `--seconds-left`, `--fraction`,
-`--elapsed`, `--total`, `--start`, `--end`, `--until` and `--since` are
-mutually exclusive.
+`--elapsed`, `--total`, `--start`, `--end`, `--format`, `--until` and
+`--since` are mutually exclusive.
 `--json` takes over the formatting whenever it is present.
 
 ```console
@@ -137,6 +138,32 @@ day      60.42%  9h 30m left
 $ timeleft --at 2026-11-09T14:30 --precision 0 --percent day
 60%
 ```
+
+## Template output: `--format TEMPLATE`
+
+`-F`, `--format TEMPLATE` renders each requested period through a Python
+`str.format` template, printing one line per period in the order requested.
+Literal text stays as-is, and doubled braces produce a literal brace.
+
+```console
+$ timeleft --at 2026-11-09T12:00 --format '{period}: {remaining} left ({percent}%)' day week
+day: 12h 00m left (50.0%)
+week: 6d 12h left (7.1%)
+
+$ timeleft --at 2026-11-09T14:30 --format '{{{period}}}={fraction}' day
+{day}=0.604167
+```
+
+Available placeholders are `{period}`, `{remaining}`, `{remaining_seconds}`,
+`{percent}`, `{percent_left}` and `{fraction}`. They carry the same values as
+the matching value-only modes: `{percent}` and `{percent_left}` use
+`--precision`, `{fraction}` always has six decimals, and `{remaining_seconds}`
+is a whole number. Placeholders are preformatted text, so a format spec pads or
+aligns the result, e.g. `{percent:>8}`.
+
+`--format` cannot be combined with the other value-only modes or with
+`--until`/`--since`; `--json` takes over when both are given. An unknown
+placeholder or a malformed template is a usage error (exit `2`).
 
 ## Progress bar
 
@@ -618,8 +645,8 @@ Redraws the report every `INTERVAL` until interrupted with `Ctrl-C`. The
 interval is a number of seconds, optionally with an `s`, `m` or `h` suffix;
 compound intervals such as `1m30s` add their parts up. When stdout is a
 terminal the screen is cleared between frames, so it behaves like a clock;
-combined with `--countdown`, `--percent`, `--elapsed` or `--until` it becomes a
-minimal live display.
+combined with `--countdown`, `--percent`, `--elapsed`, `--format` or `--until`
+it becomes a minimal live display.
 
 ```console
 $ timeleft day --countdown --watch 1
@@ -681,6 +708,7 @@ would print, so scripts do not have to subtract it themselves.
 | `-c`  | `--countdown` |
 | `-e`  | `--elapsed`   |
 | `-t`  | `--total`     |
+| `-F`  | `--format`    |
 | `-u`  | `--until`     |
 | `-s`  | `--since`     |
 | `-l`  | `--labels`    |
@@ -708,5 +736,5 @@ would print, so scripts do not have to subtract it themselves.
   with `Z` or an explicit offset are converted to local time.
 - A period is treated as fully elapsed only when it is over, so its percentage
   stays at `99.9%` until the exact end (e.g. `23:59:59` of a day).
-- `--countdown`, `--percent`, `--elapsed` and `--until` print one line per
-  requested period, in the order requested.
+- `--countdown`, `--percent`, `--elapsed`, `--format` and `--until` print one
+  line per requested period, in the order requested.

@@ -1,0 +1,169 @@
+import io
+import json
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+
+from timeleft.cli import main
+
+
+def run_cli(*argv):
+    out = io.StringIO()
+    with redirect_stdout(out):
+        code = main(list(argv))
+    return code, out.getvalue()
+
+
+def run_cli_checked(*argv):
+    out = io.StringIO()
+    err = io.StringIO()
+    with redirect_stdout(out), redirect_stderr(err):
+        try:
+            code = main(list(argv))
+        except SystemExit as exc:
+            code = exc.code
+    return code, out.getvalue(), err.getvalue()
+
+
+class FormatModeTest(unittest.TestCase):
+    def test_format_renders_period_through_template(self):
+        code, out = run_cli(
+            "--at",
+            "2026-11-09T12:00",
+            "--format",
+            "{period}: {remaining} left ({percent}%)",
+            "day",
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "day: 12h 00m left (50.0%)\n")
+
+    def test_format_prints_one_line_per_period_in_order(self):
+        code, out = run_cli(
+            "--at", "2026-11-09T12:00", "--format", "{period}", "day", "week", "year"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "day\nweek\nyear\n")
+
+    def test_short_format_option_works(self):
+        code, out = run_cli(
+            "--at", "2026-11-09T12:00", "-F", "{period}={remaining}", "day"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "day=12h 00m\n")
+
+    def test_format_percent_uses_precision(self):
+        for precision, expected in (("0", "60"), ("1", "60.4"), ("2", "60.42")):
+            with self.subTest(precision=precision):
+                code, out = run_cli(
+                    "--at",
+                    "2026-11-09T14:30",
+                    "--precision",
+                    precision,
+                    "--format",
+                    "{percent}",
+                    "day",
+                )
+                self.assertEqual(code, 0)
+                self.assertEqual(out, expected + "\n")
+
+    def test_format_percent_left_uses_precision(self):
+        code, out = run_cli(
+            "--at",
+            "2026-11-09T14:30",
+            "--precision",
+            "2",
+            "--format",
+            "{percent} {percent_left}",
+            "day",
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "60.42 39.58\n")
+
+    def test_format_fraction_matches_fraction_mode(self):
+        code, template_out = run_cli(
+            "--at", "2026-11-09T14:30", "--format", "{fraction}", "day"
+        )
+        self.assertEqual(code, 0)
+        code, flag_out = run_cli("--at", "2026-11-09T14:30", "--fraction", "day")
+        self.assertEqual(code, 0)
+        self.assertEqual(template_out, flag_out)
+        self.assertEqual(template_out, "0.604167\n")
+
+    def test_format_remaining_seconds(self):
+        code, out = run_cli(
+            "--at", "2026-11-09T14:30", "--format", "{remaining_seconds}", "day"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "34200\n")
+
+    def test_format_keeps_literal_text_and_escaped_braces(self):
+        code, out = run_cli(
+            "--at",
+            "2026-11-09T12:00",
+            "--format",
+            "{{{period}}} is {remaining} (100% literal)",
+            "day",
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "{day} is 12h 00m (100% literal)\n")
+
+    def test_json_takes_over_format(self):
+        code, out = run_cli(
+            "--at", "2026-11-09T12:00", "--json", "--format", "{period}", "day"
+        )
+        self.assertEqual(code, 0)
+        payload = json.loads(out)
+        self.assertEqual(payload["periods"][0]["period"], "day")
+
+    def test_json_takes_over_even_a_broken_template(self):
+        code, out = run_cli(
+            "--at", "2026-11-09T12:00", "--json", "--format", "{bogus", "day"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)["periods"][0]["period"], "day")
+
+    def test_format_is_mutually_exclusive_with_other_value_modes(self):
+        conflicts = (
+            ("--countdown",),
+            ("--percent",),
+            ("--percent-left",),
+            ("--seconds-left",),
+            ("--seconds-elapsed",),
+            ("--fraction",),
+            ("--elapsed",),
+            ("--total",),
+            ("--start",),
+            ("--end",),
+            ("--until", "eod"),
+            ("--since", "sod"),
+        )
+        for extra in conflicts:
+            with self.subTest(extra=extra):
+                code, _out, err = run_cli_checked(
+                    *(("--format", "{period}", "day") + extra)
+                )
+                self.assertEqual(code, 2)
+                self.assertTrue(err.startswith("usage:"))
+                self.assertIn("timeleft: error:", err)
+
+    def test_format_rejects_unknown_placeholder(self):
+        code, out, err = run_cli_checked(
+            "--at", "2026-11-09T12:00", "--format", "{period} {bogus}", "day"
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("timeleft: error:", err)
+        self.assertIn("bogus", err)
+
+    def test_format_rejects_malformed_template(self):
+        for template in ("{period", "}", "{", "{{}"):
+            with self.subTest(template=template):
+                code, out, err = run_cli_checked(
+                    "--at", "2026-11-09T12:00", "--format", template, "day"
+                )
+                self.assertEqual(code, 2)
+                self.assertEqual(out, "")
+                self.assertIn("timeleft: error:", err)
+
+
+if __name__ == "__main__":
+    unittest.main()

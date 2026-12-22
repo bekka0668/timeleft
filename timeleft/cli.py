@@ -7,6 +7,7 @@ import math
 import os
 import re
 import shutil
+import string
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -1173,6 +1174,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="print only the moment each period ends, one period per line",
     )
     value_output.add_argument(
+        "-F",
+        "--format",
+        metavar="TEMPLATE",
+        help=(
+            "print each period through TEMPLATE, e.g. "
+            "'{period}: {remaining} left ({percent}%)'"
+        ),
+    )
+    value_output.add_argument(
         "-u",
         "--until",
         metavar="WHEN",
@@ -1316,6 +1326,21 @@ def parse_reason(error: ValueError, fallback: str) -> str:
     return reason
 
 
+def template_values(row, precision: int):
+    return {
+        "period": row["period"],
+        "remaining": row["remaining"],
+        "remaining_seconds": "%d" % row["remaining_seconds"],
+        "percent": "%.*f" % (precision, row["percent"]),
+        "percent_left": "%.*f" % (precision, row["percent_left"]),
+        "fraction": "%.6f" % row["fraction"],
+    }
+
+
+def render_template(template: str, row, precision: int) -> str:
+    return template.format_map(template_values(row, precision))
+
+
 def emit_report(
     args: argparse.Namespace,
     periods: List[str],
@@ -1386,6 +1411,17 @@ def emit_report(
     if args.json:
         json.dump({"now": now.isoformat(), "periods": rows}, sys.stdout, indent=2)
         sys.stdout.write("\n")
+        return 0
+
+    if args.format is not None:
+        for row in rows:
+            try:
+                print(render_template(args.format, row, args.precision))
+            except (KeyError, IndexError, ValueError) as exc:
+                parser.error(
+                    "--format template %r could not be rendered: %s"
+                    % (args.format, exc)
+                )
         return 0
 
     if (
