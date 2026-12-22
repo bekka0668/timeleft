@@ -368,12 +368,19 @@ $ timeleft --at "tomorrow morning at 7" day
 
 ### Named dates
 
-A few well-known dates resolve to their next occurrence: `christmas` (or
-`xmas`), `new year`, `halloween` and `valentine's day`, plus the eves:
-`christmas eve` and `new year's eve`.
+Well-known dates resolve to their next occurrence: `christmas` (or `xmas`),
+`new year` (`new year's`, `new years`), `halloween`, `valentine's day`
+(`valentine's`, `valentines`), `april fools day`, `pi day`, `juneteenth`,
+`boxing day`, `leap day`, `independence day`, `st patrick's day`, `earth day`,
+`cinco de mayo`, `groundhog day`, `guy fawkes day` (`guy fawkes night`,
+`bonfire night`) and `bastille day`. The eves `christmas eve` (`xmas eve`),
+`new year's eve` (`new years eve`, `nye`) are named dates too.
 
 ```console
 $ timeleft --at christmas --countdown year
+$ timeleft --until "independence day"
+$ timeleft --at "st patrick's day at noon" day
+$ timeleft --until nye
 ```
 
 ### Quarter names
