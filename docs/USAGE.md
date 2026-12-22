@@ -119,7 +119,8 @@ $ timeleft --at 2026-11-09T12:00 --total day year
 
 The value-only modes are meant to be pasted into status bars, scripts or shell
 prompts, e.g. `$(timeleft --countdown day)`. Add `--labels` to keep the period
-name on each line, which helps when a widget shows more than one period:
+name on each line, which helps when a widget shows more than one period
+(`--labels` cannot be combined with `--format`; use `{period}` there instead):
 
 ```console
 $ timeleft --at 2026-11-09T12:00 --countdown --labels day week
@@ -168,8 +169,11 @@ $ timeleft --at 2026-11-09T12:00 --format '{start} -> {end}: {elapsed} of {total
 ```
 
 `--format` cannot be combined with the other value-only modes or with
-`--until`/`--since`; `--json` takes over when both are given. An unknown
-placeholder or a malformed template is a usage error (exit `2`).
+`--until`/`--since`; `--json` takes over when both are given. `--labels` is
+rejected with `--format`, since `{period}` already puts the period name in the
+line. Templates are checked before anything is printed: an empty template, an
+unknown placeholder, an empty `{}`, an unmatched brace or a format spec that
+does not fit the text is a usage error (exit `2`) that names the problem.
 
 ## Progress bar
 
@@ -733,8 +737,9 @@ would print, so scripts do not have to subtract it themselves.
 - `2` on usage errors: an unknown period, an unparseable `--at`/`--until`/
   `--since`, a
   non-positive `--width`, an invalid `--watch` interval, `--count` without
-  `--watch` or below 1, or `--watch` with `--json`. The message goes to stderr,
-  prefixed with `timeleft: error:`.
+  `--watch` or below 1, `--watch` with `--json`, a malformed or empty
+  `--format` template, an unknown placeholder in one, or `--labels` with
+  `--format`. The message goes to stderr, prefixed with `timeleft: error:`.
 
 ## Time handling
 

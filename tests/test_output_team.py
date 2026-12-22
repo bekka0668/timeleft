@@ -187,6 +187,35 @@ class FormatModeTest(unittest.TestCase):
                     flag_out = flag_out.rstrip("%\n") + "\n"
                 self.assertEqual(template_out, flag_out)
 
+    def test_labels_are_rejected_with_format(self):
+        code, out, err = run_cli_checked(
+            "--at",
+            "2026-11-09T12:00",
+            "--format",
+            "{period}: {remaining}",
+            "--labels",
+            "day",
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("timeleft: error:", err)
+        self.assertIn("--labels", err)
+        self.assertIn("--format", err)
+        self.assertIn("{period}", err)
+
+    def test_json_takes_over_labels_with_format(self):
+        code, out = run_cli(
+            "--at",
+            "2026-11-09T12:00",
+            "--json",
+            "--format",
+            "{period}",
+            "--labels",
+            "day",
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)["periods"][0]["period"], "day")
+
     def test_format_rejects_unknown_placeholder(self):
         code, out, err = run_cli_checked(
             "--at", "2026-11-09T12:00", "--format", "{period} {bogus}", "day"
@@ -194,7 +223,8 @@ class FormatModeTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertEqual(out, "")
         self.assertIn("timeleft: error:", err)
-        self.assertIn("bogus", err)
+        self.assertIn("unknown placeholder {bogus}", err)
+        self.assertIn("{period}", err)
 
     def test_format_rejects_malformed_template(self):
         for template in ("{period", "}", "{", "{{}"):
@@ -205,6 +235,58 @@ class FormatModeTest(unittest.TestCase):
                 self.assertEqual(code, 2)
                 self.assertEqual(out, "")
                 self.assertIn("timeleft: error:", err)
+                self.assertIn("malformed template", err)
+
+    def test_format_rejects_empty_template(self):
+        code, out, err = run_cli_checked(
+            "--at", "2026-11-09T12:00", "--format", "", "day"
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("timeleft: error:", err)
+        self.assertIn("must not be empty", err)
+
+    def test_format_rejects_empty_placeholder(self):
+        code, out, err = run_cli_checked(
+            "--at", "2026-11-09T12:00", "--format", "{}", "day"
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("timeleft: error:", err)
+        self.assertIn("empty placeholder {}", err)
+
+    def test_format_rejects_invalid_format_spec(self):
+        code, out, err = run_cli_checked(
+            "--at", "2026-11-09T12:00", "--format", "{percent:.2f}", "day"
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("timeleft: error:", err)
+        self.assertIn("invalid template", err)
+
+    def test_format_supports_text_format_specs(self):
+        code, out = run_cli(
+            "--at",
+            "2026-11-09T12:00",
+            "--format",
+            "{period:>5}|{percent:>6}|{remaining:<7}|",
+            "day",
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "  day|  50.0|12h 00m|\n")
+
+    def test_broken_template_fails_before_any_output(self):
+        code, out, err = run_cli_checked(
+            "--at",
+            "2026-11-09T12:00",
+            "--format",
+            "{period} {bogus}",
+            "day",
+            "week",
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("timeleft: error:", err)
 
 
 if __name__ == "__main__":

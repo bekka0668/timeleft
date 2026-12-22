@@ -56,6 +56,11 @@ PERIOD_CHOICES = ", ".join(
     )
     for period in ALL_PERIODS
 )
+FORMAT_PLACEHOLDERS = (
+    "period", "start", "end", "total_seconds", "total", "fraction",
+    "percent", "percent_left", "elapsed_seconds", "elapsed",
+    "remaining_seconds", "remaining",
+)
 RELATIVE_UNITS = {
     "s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800,
     "fortnight": 1209600, "fortnights": 1209600,
@@ -1347,6 +1352,47 @@ def render_template(template: str, row, precision: int) -> str:
     return template.format_map(template_values(row, precision))
 
 
+def check_template(template: str) -> None:
+    if not template:
+        raise ValueError("template must not be empty")
+    try:
+        parsed = list(string.Formatter().parse(template))
+    except ValueError as exc:
+        raise ValueError("malformed template %r: %s" % (template, exc)) from None
+    for _, name, _spec, _conversion in parsed:
+        if name is None:
+            continue
+        if not name:
+            raise ValueError("empty placeholder {} (use {{}} for a literal brace)")
+        if name not in FORMAT_PLACEHOLDERS:
+            raise ValueError(
+                "unknown placeholder {%s} (choose from %s)"
+                % (name, ", ".join("{%s}" % field for field in FORMAT_PLACEHOLDERS))
+            )
+
+
+def validate_template(template: str, precision: int) -> None:
+    check_template(template)
+    sample = {
+        "period": "day",
+        "start": "2026-11-09T00:00:00",
+        "end": "2026-11-10T00:00:00",
+        "total_seconds": 86400,
+        "total": "1d 00h",
+        "fraction": 0.5,
+        "percent": 50.0,
+        "percent_left": 50.0,
+        "elapsed_seconds": 43200,
+        "elapsed": "12h 00m",
+        "remaining_seconds": 43200,
+        "remaining": "12h 00m",
+    }
+    try:
+        render_template(template, sample, precision)
+    except (KeyError, IndexError, ValueError) as exc:
+        raise ValueError("invalid template %r: %s" % (template, exc)) from None
+
+
 def emit_report(
     args: argparse.Namespace,
     periods: List[str],
@@ -1425,7 +1471,7 @@ def emit_report(
                 print(render_template(args.format, row, args.precision))
             except (KeyError, IndexError, ValueError) as exc:
                 parser.error(
-                    "--format template %r could not be rendered: %s"
+                    "--format: template %r could not be rendered: %s"
                     % (args.format, exc)
                 )
         return 0
@@ -1501,6 +1547,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         parser.error("--width must be at least 1")
     if not 0 <= args.precision <= 6:
         parser.error("--precision must be between 0 and 6")
+    if args.format is not None and not args.json:
+        if args.labels:
+            parser.error(
+                "--labels cannot be combined with --format "
+                "(use {period} in the template)"
+            )
+        try:
+            validate_template(args.format, args.precision)
+        except ValueError as exc:
+            parser.error("--format: %s" % exc)
     if args.watch is not None:
         if not math.isfinite(args.watch) or args.watch <= 0:
             parser.error("--watch must be a positive number of seconds")
