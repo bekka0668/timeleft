@@ -406,6 +406,15 @@ $ timeleft --until "25 december at noon"
 $ timeleft --at "december 25 2027" day
 ```
 
+The day number may also be spelled out before the month, with an optional
+leading `the`, year and clock time:
+
+```console
+$ timeleft --until "the first of May"
+$ timeleft --at "second of january at noon" day
+$ timeleft --until "twenty fifth of december 2027"
+```
+
 ### Day of the month
 
 An ordinal day number names that day in the current month. If it has already

@@ -275,6 +275,32 @@ MONTH_DAY = re.compile(
     r"(?:\s+(\d{4}))?$",
     re.IGNORECASE,
 )
+SPELLED_DAY_WORDS = {
+    "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5,
+    "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10,
+    "eleventh": 11, "twelfth": 12, "thirteenth": 13, "fourteenth": 14,
+    "fifteenth": 15, "sixteenth": 16, "seventeenth": 17, "eighteenth": 18,
+    "nineteenth": 19, "twentieth": 20, "thirtieth": 30,
+}
+SPELLED_DAY_WORDS.update(
+    {
+        "twenty %s" % word: 20 + value
+        for word, value in (
+            ("first", 1), ("second", 2), ("third", 3), ("fourth", 4),
+            ("fifth", 5), ("sixth", 6), ("seventh", 7), ("eighth", 8), ("ninth", 9),
+        )
+    }
+)
+SPELLED_DAY_WORDS["thirty first"] = 31
+SPELLED_DAY_MONTH = re.compile(
+    r"^(?:the\s+)?("
+    + "|".join(
+        word.replace(" ", r"[\s-]+")
+        for word in sorted(SPELLED_DAY_WORDS, key=len, reverse=True)
+    )
+    + r")\s+of\s+([a-z]+)(?:\s+(\d{4}))?$",
+    re.IGNORECASE,
+)
 ORDINAL_DAY = re.compile(r"^(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)$", re.IGNORECASE)
 ORDINAL_SHIFT_MONTH = re.compile(
     r"^(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)\s+of\s+(?:the\s+)?(?:(next|last|this)\s+)?month$",
@@ -720,6 +746,19 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
             day = int(day_text)
             if month_day.group(5) is not None:
                 return datetime(int(month_day.group(5)), month, day)
+            moment = datetime(base.year, month, day)
+            if moment.date() < base.date():
+                moment = datetime(base.year + 1, month, day)
+            return moment
+    spelled_day = SPELLED_DAY_MONTH.match(value)
+    if spelled_day is not None:
+        month = MONTH_NAMES.get(spelled_day.group(2).lower())
+        if month is not None:
+            day = SPELLED_DAY_WORDS[
+                re.sub(r"[\s-]+", " ", spelled_day.group(1).lower())
+            ]
+            if spelled_day.group(3) is not None:
+                return datetime(int(spelled_day.group(3)), month, day)
             moment = datetime(base.year, month, day)
             if moment.date() < base.date():
                 moment = datetime(base.year + 1, month, day)

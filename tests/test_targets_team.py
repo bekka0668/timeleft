@@ -65,3 +65,43 @@ class MoreNamedDatesTest(unittest.TestCase):
         )
         self.assertEqual(code, 0)
         self.assertRegex(out.strip(), r"^\d+d \d+h$")
+
+
+class SpelledDayOfMonthTest(unittest.TestCase):
+    def test_spelled_ordinal_of_a_month(self):
+        base = datetime(2026, 6, 10, 12, 0)
+        cases = {
+            "the first of May": datetime(2027, 5, 1),
+            "first of may": datetime(2027, 5, 1),
+            "second of january": datetime(2027, 1, 2),
+            "third of march": datetime(2027, 3, 3),
+            "the twenty first of june": datetime(2026, 6, 21),
+            "twenty fifth of december": datetime(2026, 12, 25),
+            "twenty-fifth of december": datetime(2026, 12, 25),
+            "the thirty first of december": datetime(2026, 12, 31),
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(parse_moment(text, now=base), expected)
+
+    def test_spelled_ordinal_takes_a_year_and_a_clock(self):
+        base = datetime(2026, 6, 10, 12, 0)
+        self.assertEqual(
+            parse_moment("first of may 2027", now=base), datetime(2027, 5, 1)
+        )
+        self.assertEqual(
+            parse_target("first of may at noon", base), datetime(2027, 5, 1, 12, 0)
+        )
+        self.assertEqual(
+            parse_target("twenty fifth of december at 5pm", base),
+            datetime(2026, 12, 25, 17, 0),
+        )
+
+    def test_spelled_ordinal_rejects_impossible_days_and_months(self):
+        base = datetime(2026, 6, 10, 12, 0)
+        with self.assertRaises(ValueError):
+            parse_moment("thirty second of may", now=base)
+        with self.assertRaises(ValueError):
+            parse_moment("first of notamonth", now=base)
+        with self.assertRaises(ValueError):
+            parse_moment("thirty first of april", now=base)
