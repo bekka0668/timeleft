@@ -37,10 +37,14 @@ class NewBarStylesTest(unittest.TestCase):
             with self.subTest(style=style):
                 self.assertEqual(render_bar(1.0, 4, style), fill * 4)
 
-    def test_unknown_style_is_rejected(self):
+    def test_unknown_style_is_rejected_with_the_available_choices(self):
         with self.assertRaises(ValueError) as caught:
             render_bar(0.5, 4, "frog")
-        self.assertIn("unknown bar style", str(caught.exception))
+        message = str(caught.exception)
+        self.assertIn("unknown bar style 'frog'", message)
+        for style in BAR_STYLES:
+            with self.subTest(style=style):
+                self.assertIn(style, message)
 
 
 class NewBarStyleCliTest(unittest.TestCase):

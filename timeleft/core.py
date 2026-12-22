@@ -120,7 +120,9 @@ def render_bar(
     try:
         fill, empty = BAR_STYLES[style]
     except KeyError:
-        raise ValueError("unknown bar style %r" % (style,)) from None
+        raise ValueError(
+            "unknown bar style %r (choose from %s)" % (style, ", ".join(BAR_STYLES))
+        ) from None
     clamped = min(max(fraction, 0.0), 1.0)
     scaled = clamped * width
     filled = int(scaled)
