@@ -297,13 +297,12 @@ SPELLED_DAY_WORDS.update(
     }
 )
 SPELLED_DAY_WORDS["thirty first"] = 31
+SPELLED_DAY_ALT = "|".join(
+    word.replace(" ", r"[\s-]+")
+    for word in sorted(SPELLED_DAY_WORDS, key=len, reverse=True)
+)
 SPELLED_DAY_MONTH = re.compile(
-    r"^(?:the\s+)?("
-    + "|".join(
-        word.replace(" ", r"[\s-]+")
-        for word in sorted(SPELLED_DAY_WORDS, key=len, reverse=True)
-    )
-    + r")\s+of\s+([a-z]+)(?:\s+(\d{4}))?$",
+    r"^(?:the\s+)?(" + SPELLED_DAY_ALT + r")\s+of\s+([a-z]+)(?:\s+(\d{4}))?$",
     re.IGNORECASE,
 )
 ORDINAL_DAY = re.compile(r"^(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)$", re.IGNORECASE)
@@ -313,6 +312,15 @@ ORDINAL_SHIFT_MONTH = re.compile(
 )
 ORDINAL_SHIFT_MONTH_FIRST = re.compile(
     r"^(next|last|this)\s+month[:'s]*\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?$",
+    re.IGNORECASE,
+)
+SPELLED_SHIFT_MONTH = re.compile(
+    r"^(?:the\s+)?(" + SPELLED_DAY_ALT + r")\s+of\s+"
+    r"(?:the\s+)?(?:(next|last|this)\s+)?month$",
+    re.IGNORECASE,
+)
+SPELLED_SHIFT_MONTH_FIRST = re.compile(
+    r"^(next|last|this)\s+month[:'s]*\s+(?:the\s+)?(" + SPELLED_DAY_ALT + r")$",
     re.IGNORECASE,
 )
 ISO_SHORT_OFFSET = re.compile(
@@ -551,6 +559,10 @@ def shift_months(moment: datetime, months: int) -> datetime:
     return moment.replace(year=year, month=month, day=day)
 
 
+def spelled_day_number(text: str) -> int:
+    return SPELLED_DAY_WORDS[re.sub(r"[\s-]+", " ", text.lower())]
+
+
 def parse_signed_offset(text: str, base: datetime) -> Optional[datetime]:
     compact = re.sub(
         r"(\d)\s+(?=(?:months?|mon|mo|quarters?|qtrs?|years?|yr|y|fortnights?)\b)",
@@ -772,9 +784,7 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
     if spelled_day is not None:
         month = MONTH_NAMES.get(spelled_day.group(2).lower())
         if month is not None:
-            day = SPELLED_DAY_WORDS[
-                re.sub(r"[\s-]+", " ", spelled_day.group(1).lower())
-            ]
+            day = spelled_day_number(spelled_day.group(1))
             if spelled_day.group(3) is not None:
                 return datetime(int(spelled_day.group(3)), month, day)
             moment = datetime(base.year, month, day)
@@ -818,6 +828,16 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
     shift_match = ORDINAL_SHIFT_MONTH_FIRST.match(value)
     if shift_match is not None:
         day = int(shift_match.group(2))
+        shift = {"next": 1, "last": -1, "this": 0}[shift_match.group(1).lower()]
+        return shifted_month_day(base, day, shift)
+    shift_match = SPELLED_SHIFT_MONTH.match(value)
+    if shift_match is not None:
+        day = spelled_day_number(shift_match.group(1))
+        shift = {"next": 1, "last": -1, "this": 0}[(shift_match.group(2) or "this").lower()]
+        return shifted_month_day(base, day, shift)
+    shift_match = SPELLED_SHIFT_MONTH_FIRST.match(value)
+    if shift_match is not None:
+        day = spelled_day_number(shift_match.group(2))
         shift = {"next": 1, "last": -1, "this": 0}[shift_match.group(1).lower()]
         return shifted_month_day(base, day, shift)
     ordinal = ORDINAL_DAY.match(value)

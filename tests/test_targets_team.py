@@ -156,3 +156,34 @@ class ClockInDaypartTest(unittest.TestCase):
             with self.subTest(text=text):
                 with self.assertRaises(ValueError):
                     parse_target(text, base)
+
+
+class SpelledShiftedMonthTest(unittest.TestCase):
+    def test_spelled_ordinal_of_a_shifted_month(self):
+        base = datetime(2026, 6, 10, 12, 0)
+        cases = {
+            "first of next month": datetime(2026, 7, 1),
+            "the first of next month": datetime(2026, 7, 1),
+            "first of last month": datetime(2026, 5, 1),
+            "twenty fifth of this month": datetime(2026, 6, 25),
+            "next month's first": datetime(2026, 7, 1),
+            "next month's twenty fifth": datetime(2026, 7, 25),
+            "last month's first": datetime(2026, 5, 1),
+            "this month's first": datetime(2026, 6, 1),
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(parse_moment(text, now=base), expected)
+
+    def test_spelled_shifted_month_takes_a_clock_and_checks_the_month(self):
+        base = datetime(2026, 6, 10, 12, 0)
+        self.assertEqual(
+            parse_target("the first of next month at noon", base),
+            datetime(2026, 7, 1, 12, 0),
+        )
+        self.assertEqual(
+            parse_target("next month's twenty fifth at 5pm", base),
+            datetime(2026, 7, 25, 17, 0),
+        )
+        with self.assertRaises(ValueError):
+            parse_moment("thirty first of next month", now=datetime(2026, 1, 15))

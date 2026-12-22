@@ -444,6 +444,15 @@ $ timeleft --at "1st of last month" day
 $ timeleft --at "the 3rd of the month" day
 ```
 
+The day number may be spelled out here too, either before or after the
+month:
+
+```console
+$ timeleft --until "the first of next month"
+$ timeleft --at "next month's first at noon" day
+$ timeleft --until "twenty fifth of last month"
+```
+
 ### Weekends
 
 `weekend` and `this weekend` mean the coming Saturday at midnight (today if it
