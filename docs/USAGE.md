@@ -571,14 +571,16 @@ $ timeleft --at 2026-11-09T12:00 --json --since 2026-11-01T00:00
 ## Live redraw: `--watch INTERVAL`
 
 Redraws the report every `INTERVAL` until interrupted with `Ctrl-C`. The
-interval is a number of seconds, optionally with an `s`, `m` or `h` suffix. When stdout
-is a terminal the screen is cleared between frames, so it behaves like a clock;
+interval is a number of seconds, optionally with an `s`, `m` or `h` suffix;
+compound intervals such as `1m30s` add their parts up. When stdout is a
+terminal the screen is cleared between frames, so it behaves like a clock;
 combined with `--countdown`, `--percent`, `--elapsed` or `--until` it becomes a
 minimal live display.
 
 ```console
 $ timeleft day --countdown --watch 1
 $ timeleft --until eow --watch 1m
+$ timeleft --until eow --watch 1m30s
 $ timeleft --until eow --watch 60
 ```
 

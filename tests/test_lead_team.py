@@ -4,6 +4,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
 from timeleft.cli import main, parse_watch
+from argparse import ArgumentTypeError
 
 
 def run_cli(*argv):
@@ -63,3 +64,33 @@ class WatchCountTest(unittest.TestCase):
                     run_cli("--watch", "1", "--count", value, "day")
                 self.assertEqual(caught.exception.code, 2)
 
+
+class CompoundWatchIntervalTest(unittest.TestCase):
+    def test_compound_intervals_add_up(self):
+        for text, seconds in (
+            ("1m30s", 90.0),
+            ("1h2m3s", 3723.0),
+            ("1m 30s", 90.0),
+            ("1h30m", 5400.0),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(parse_watch(text), seconds)
+
+    def test_compound_interval_is_passed_to_sleep(self):
+        out = io.StringIO()
+        with redirect_stdout(out), mock.patch("timeleft.cli.time.sleep") as sleep:
+            code = main(
+                ["--at", "2026-11-09T12:00", "--plain", "--watch", "1m30s", "--count", "2", "day"]
+            )
+        self.assertEqual(code, 0)
+        self.assertEqual(sleep.call_args_list, [mock.call(90.0)])
+
+    def test_bad_compound_intervals_are_rejected(self):
+        for value in ("1m30", "m30s", "1m30x", "1m 30s 5", "1m30s5", "1m-30s", "30sx", "1m 30"):
+            with self.subTest(value=value):
+                with self.assertRaises(ArgumentTypeError):
+                    parse_watch(value)
+
+    def test_fractional_compound_interval(self):
+        self.assertEqual(parse_watch("1.5h"), 5400.0)
+        self.assertEqual(parse_watch("0.5m30s"), 60.0)

@@ -60,6 +60,7 @@ RELATIVE_UNITS = {
     "fortnight": 1209600, "fortnights": 1209600,
 }
 WATCH_UNITS = {"": 1.0, "s": 1.0, "m": 60.0, "h": 3600.0}
+WATCH_PART = re.compile(r"(\d+(?:\.\d+)?)([smh])")
 CALENDAR_UNITS = {
     "mo": 1, "mon": 1, "month": 1, "months": 1,
     "q": 3, "qtr": 3, "qtrs": 3, "quarter": 3, "quarters": 3,
@@ -1149,7 +1150,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--watch",
         type=parse_watch,
         metavar="INTERVAL",
-        help="redraw every INTERVAL until interrupted, e.g. 5, 30s or 2m",
+        help="redraw every INTERVAL until interrupted, e.g. 5, 30s, 2m or 1m30s",
     )
     parser.add_argument(
         "--count",
@@ -1167,12 +1168,21 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def parse_watch(value: str) -> float:
-    match = re.fullmatch(r"(\d+(?:\.\d+)?)\s*([smh]?)", value.strip().lower())
-    if match is None:
+    text = value.strip().lower()
+    if re.fullmatch(r"\d+(?:\.\d+)?", text):
+        return float(text)
+    total = 0.0
+    position = 0
+    for match in WATCH_PART.finditer(text):
+        if text[position:match.start()].strip():
+            break
+        total += float(match.group(1)) * WATCH_UNITS[match.group(2)]
+        position = match.end()
+    if position == 0 or position != len(text):
         raise argparse.ArgumentTypeError(
-            "expected seconds such as 30, 30s or 2m"
+            "expected seconds such as 30, 30s, 2m or 1m30s"
         )
-    return float(match.group(1)) * WATCH_UNITS[match.group(2)]
+    return total
 
 
 def parse_width(value: str):
