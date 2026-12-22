@@ -3,7 +3,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
-from timeleft.cli import main, parse_clock_time, parse_watch
+from timeleft.cli import main, parse_clock_time, parse_moment, parse_watch
 from argparse import ArgumentTypeError
 
 
@@ -109,3 +109,27 @@ class HalfOfDayClockTest(unittest.TestCase):
         self.assertEqual(parse_clock_time("9 in the morning"), (9, 0, 0))
         self.assertEqual(parse_clock_time("9 at night"), (21, 0, 0))
         self.assertEqual(parse_clock_time("3:15 in the afternoon"), (15, 15, 0))
+
+
+class ClockPhraseHalfOfDayTest(unittest.TestCase):
+    def test_half_past_in_the_afternoon(self):
+        self.assertEqual(parse_clock_time("half past 3 in the afternoon"), (15, 30, 0))
+
+    def test_quarter_to_in_the_evening(self):
+        self.assertEqual(parse_clock_time("quarter to 5 in the evening"), (16, 45, 0))
+
+    def test_past_at_night(self):
+        self.assertEqual(parse_clock_time("10 to 5 at night"), (16, 50, 0))
+
+    def test_midnight_phrase_in_the_morning(self):
+        self.assertEqual(parse_clock_time("quarter past 12 in the morning"), (0, 15, 0))
+        self.assertEqual(parse_clock_time("quarter to 12 at night"), (23, 45, 0))
+
+    def test_marker_still_wins_without_daypart(self):
+        self.assertEqual(parse_clock_time("quarter past 4pm"), (16, 15, 0))
+        self.assertEqual(parse_clock_time("half past 3"), (3, 30, 0))
+
+    def test_day_anchor_with_qualified_phrase(self):
+        self.assertEqual(
+            parse_moment("tomorrow half past 3 in the afternoon", now=None).hour, 15
+        )

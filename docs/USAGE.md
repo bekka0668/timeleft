@@ -290,6 +290,8 @@ $ timeleft --at "quarter to 5" day
 $ timeleft --at "10 to 5" day
 $ timeleft --at "20 past 4" day
 $ timeleft --at "tomorrow half past 3" day
+$ timeleft --at "half past 3 in the afternoon" day
+$ timeleft --at "quarter to 5 in the evening" day
 ```
 
 Numbers may be spelled out, and `o'clock` works like a bare hour:

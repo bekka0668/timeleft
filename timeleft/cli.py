@@ -97,7 +97,8 @@ WORD_NUMBERS = {
     "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
 }
 CLOCK_PHRASE = re.compile(
-    r"^(half|(?:a\s+)?quarter|(\d{1,2}))\s+(past|to)\s+(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?$",
+    r"^(half|(?:a\s+)?quarter|(\d{1,2}))\s+(past|to)\s+(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?"
+    r"(?:\s+(?:in\s+the|at)\s+(morning|afternoon|evening|night))?$",
     re.IGNORECASE,
 )
 CLOCK_PHRASE_NAMED = re.compile(
@@ -387,10 +388,17 @@ def clock_phrase(text: str) -> Optional[Tuple[int, int, int]]:
         hour = int(match.group(4))
         minute = int(match.group(5) or 0)
         marker = match.group(6)
+        daypart = match.group(7)
         if not 1 <= hour <= 12 or minute > 59 or not 1 <= amount <= 59:
             return None
         if marker is not None:
             hour = hour % 12 + (12 if marker.lower() == "p" else 0)
+        elif daypart is not None:
+            daypart = daypart.lower()
+            if hour == 12:
+                hour = 0 if daypart in ("morning", "night") else 12
+            elif daypart != "morning":
+                hour += 12
         total = (hour * 60 + minute + delta) % (24 * 60)
         return (total // 60, total % 60, 0)
     match = CLOCK_PHRASE_NAMED.match(text)
