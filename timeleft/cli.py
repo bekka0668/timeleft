@@ -1184,7 +1184,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="TEMPLATE",
         help=(
             "print each period through TEMPLATE, e.g. "
-            "'{period}: {remaining} left ({percent}%)'"
+            "'{period}: {remaining} left ({percent}%%)'"
         ),
     )
     value_output.add_argument(

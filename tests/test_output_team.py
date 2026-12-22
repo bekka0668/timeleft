@@ -216,6 +216,13 @@ class FormatModeTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(out)["periods"][0]["period"], "day")
 
+    def test_help_lists_the_format_option(self):
+        code, out, err = run_cli_checked("--help")
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertIn("-F, --format TEMPLATE", out)
+        self.assertIn("({percent}%)", out)
+
     def test_format_rejects_unknown_placeholder(self):
         code, out, err = run_cli_checked(
             "--at", "2026-11-09T12:00", "--format", "{period} {bogus}", "day"
