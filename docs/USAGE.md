@@ -582,9 +582,17 @@ $ timeleft --until eow --watch 1m
 $ timeleft --until eow --watch 60
 ```
 
+Add `--count N` to stop after `N` redraws instead of waiting for `Ctrl-C`. The
+last frame is drawn and then the command exits without sleeping again:
+
+```console
+$ timeleft --at 2026-11-09T12:00 --watch 5 --count 3 day
+```
+
 `--watch` needs a positive interval of at most 24 hours (86400 seconds) and
-cannot be combined with `--json`. Combining it with `--at` keeps that anchor fixed, so the
-output will not change between frames.
+cannot be combined with `--json`. `--count` only makes sense with `--watch` and
+must be at least 1. Combining `--watch` with `--at` keeps that anchor fixed, so
+the output will not change between frames.
 
 ## JSON output
 
@@ -636,7 +644,7 @@ would print, so scripts do not have to subtract it themselves.
 | `-h`  | `--help`      |
 
 `--at`, `--percent`, `--percent-left`, `--precision`, `--week-start`,
-`--watch`, `--warn` and `--crit` have no short form.
+`--watch`, `--count`, `--warn` and `--crit` have no short form.
 
 ## Errors and exit codes
 
@@ -644,8 +652,9 @@ would print, so scripts do not have to subtract it themselves.
   such as `timeleft --countdown day | head -1`.
 - `2` on usage errors: an unknown period, an unparseable `--at`/`--until`/
   `--since`, a
-  non-positive `--width`, an invalid `--watch` interval, or `--watch` with
-  `--json`. The message goes to stderr, prefixed with `timeleft: error:`.
+  non-positive `--width`, an invalid `--watch` interval, `--count` without
+  `--watch` or below 1, or `--watch` with `--json`. The message goes to stderr,
+  prefixed with `timeleft: error:`.
 
 ## Time handling
 

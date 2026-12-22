@@ -1152,6 +1152,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="redraw every INTERVAL until interrupted, e.g. 5, 30s or 2m",
     )
     parser.add_argument(
+        "--count",
+        type=int,
+        metavar="N",
+        help="stop --watch after N redraws",
+    )
+    parser.add_argument(
         "-V",
         "--version",
         action="version",
@@ -1350,6 +1356,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             parser.error("--watch must be at most %d seconds" % MAX_WATCH_SECONDS)
     if args.watch is not None and args.json:
         parser.error("--watch cannot be combined with --json")
+    if args.count is not None:
+        if args.watch is None:
+            parser.error("--count only works with --watch")
+        if args.count < 1:
+            parser.error("--count must be at least 1")
     if args.bar_style is not None and args.ascii:
         parser.error("--bar-style cannot be combined with --ascii")
     if args.partial and args.ascii:
@@ -1395,12 +1406,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     try:
         if args.watch is not None:
+            frames = 0
             try:
                 while True:
                     if not args.json and sys.stdout.isatty():
                         sys.stdout.write("\033[H\033[J")
                     emit_report(args, periods, week_start, current_moment(), parser)
                     sys.stdout.flush()
+                    frames += 1
+                    if args.count is not None and frames >= args.count:
+                        return 0
                     time.sleep(args.watch)
             except KeyboardInterrupt:
                 return 0
