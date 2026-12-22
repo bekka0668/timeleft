@@ -10,6 +10,8 @@ NEW_STYLES = {
     "arrows": ("\u25b6", "\u25b7"),
     "squares": ("\u25a0", "\u25a1"),
     "triangles": ("\u25b2", "\u25b3"),
+    "plus": ("\u271a", "\u2715"),
+    "hearts": ("\u2665", "\u2661"),
 }
 
 
