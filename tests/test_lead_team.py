@@ -3,7 +3,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
-from timeleft.cli import main, parse_watch
+from timeleft.cli import main, parse_clock_time, parse_watch
 from argparse import ArgumentTypeError
 
 
@@ -94,3 +94,18 @@ class CompoundWatchIntervalTest(unittest.TestCase):
     def test_fractional_compound_interval(self):
         self.assertEqual(parse_watch("1.5h"), 5400.0)
         self.assertEqual(parse_watch("0.5m30s"), 60.0)
+
+
+class HalfOfDayClockTest(unittest.TestCase):
+    def test_twelve_at_night_is_midnight(self):
+        self.assertEqual(parse_clock_time("12 at night"), (0, 0, 0))
+        self.assertEqual(parse_clock_time("12 in the morning"), (0, 0, 0))
+
+    def test_twelve_in_the_afternoon_and_evening_is_noon(self):
+        self.assertEqual(parse_clock_time("12 in the afternoon"), (12, 0, 0))
+        self.assertEqual(parse_clock_time("12 in the evening"), (12, 0, 0))
+
+    def test_other_hours_keep_their_half_of_day(self):
+        self.assertEqual(parse_clock_time("9 in the morning"), (9, 0, 0))
+        self.assertEqual(parse_clock_time("9 at night"), (21, 0, 0))
+        self.assertEqual(parse_clock_time("3:15 in the afternoon"), (15, 15, 0))

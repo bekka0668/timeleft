@@ -427,9 +427,12 @@ def parse_clock_time(text: str) -> Optional[Tuple[int, int, int]]:
         second = int(in_daypart.group(3) or 0)
         if not 1 <= hour <= 12 or minute > 59 or second > 59:
             return None
-        if in_daypart.group(4).lower() == "morning":
-            return (hour % 12, minute, second)
-        return (hour % 12 + 12, minute, second)
+        daypart = in_daypart.group(4).lower()
+        if hour == 12:
+            hour = 0 if daypart in ("morning", "night") else 12
+        elif daypart != "morning":
+            hour += 12
+        return (hour, minute, second)
     oclock = OCLOCK.match(text)
     if oclock is not None:
         hour = int(oclock.group(1))

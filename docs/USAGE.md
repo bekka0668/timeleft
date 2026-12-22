@@ -404,7 +404,9 @@ $ timeleft --at "day before yesterday" day
 `morning`, `afternoon`, `evening`, `night` and `tonight` stand for fixed clock
 times: 09:00, 15:00, 19:00, 22:00 and 21:00. They work on their own or after a
 day keyword, `this` or a weekday, and a plain clock time after one overrides
-the fixed hour:
+the fixed hour. A clock hour can also name its half of the day, as in
+`9 in the morning` or `9 at night`; `12 at night` is midnight and
+`12 in the afternoon` is noon:
 
 ```console
 $ timeleft --at morning day
