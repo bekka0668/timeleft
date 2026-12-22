@@ -17,6 +17,8 @@ BAR_STYLES = {
     "blocks": ("\u25b0", "\u25b1"),
     "diamonds": ("\u25c6", "\u25c7"),
     "arrows": ("\u25b6", "\u25b7"),
+    "squares": ("\u25a0", "\u25a1"),
+    "triangles": ("\u25b2", "\u25b3"),
 }
 
 PARTIAL_STEPS = (

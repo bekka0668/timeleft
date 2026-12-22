@@ -153,7 +153,8 @@ Bars use `█`/`░` by default. `--ascii` switches to `#`/`-`, and the bar fall
 back to ASCII automatically when the output encoding cannot represent the block
 characters. `--bar-style` picks the characters explicitly: `unicode`, `ascii`,
 `dot` (`●`/`○`), `line` (`━`/`─`), `pipe` (`|`/space), `shade` (`▓`/`░`),
-`blocks` (`▰`/`▱`), `diamonds` (`◆`/`◇`) or `arrows` (`▶`/`▷`).
+`blocks` (`▰`/`▱`), `diamonds` (`◆`/`◇`), `arrows` (`▶`/`▷`), `squares`
+(`■`/`□`) or `triangles` (`▲`/`△`).
 
 `--partial` fills the leading empty cell with an eighth block, so the bar moves
 in smaller steps instead of jumping a whole character. It works only with the

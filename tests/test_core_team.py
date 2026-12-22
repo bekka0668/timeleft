@@ -8,6 +8,8 @@ from timeleft.core import BAR_STYLES, render_bar
 NEW_STYLES = {
     "diamonds": ("\u25c6", "\u25c7"),
     "arrows": ("\u25b6", "\u25b7"),
+    "squares": ("\u25a0", "\u25a1"),
+    "triangles": ("\u25b2", "\u25b3"),
 }
 
 
