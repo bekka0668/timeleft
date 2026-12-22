@@ -184,6 +184,7 @@ DAY_PHRASES = {
     "day before yesterday": -2,
     "the day before yesterday": -2,
 }
+DAY_AFTER_BEFORE = re.compile(r"^(?:the\s+)?day\s+(after|before)\s+(.+)$", re.IGNORECASE)
 NAMED_CLOCKS = {"noon": (12, 0, 0), "midday": (12, 0, 0), "midnight": (0, 0, 0)}
 DAYPART_CLOCKS = {
     "dawn": (6, 0, 0),
@@ -660,6 +661,11 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
                 raise ValueError("expected a clock time after %r" % phrase)
             day = midnight_of(base, days)
             return day.replace(hour=clock[0], minute=clock[1], second=clock[2])
+    day_shift = DAY_AFTER_BEFORE.match(value)
+    if day_shift is not None:
+        anchor = parse_moment(day_shift.group(2).strip(), now=base)
+        delta = 1 if day_shift.group(1).lower() == "after" else -1
+        return anchor + timedelta(days=delta)
     if keyword in NAMED_CLOCKS:
         return midnight_of(base).replace(
             hour=NAMED_CLOCKS[keyword][0],

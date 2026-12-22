@@ -187,3 +187,44 @@ class SpelledShiftedMonthTest(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             parse_moment("thirty first of next month", now=datetime(2026, 1, 15))
+
+
+class DayAfterBeforeNamedDateTest(unittest.TestCase):
+    def test_day_after_and_before_a_named_date(self):
+        base = datetime(2026, 6, 10, 12, 0)
+        cases = {
+            "day after christmas": datetime(2026, 12, 26),
+            "the day after christmas": datetime(2026, 12, 26),
+            "day before christmas": datetime(2026, 12, 24),
+            "the day before christmas": datetime(2026, 12, 24),
+            "day after halloween": datetime(2026, 11, 1),
+            "day after new year's": datetime(2027, 1, 2),
+            "day after independence day": datetime(2026, 7, 5),
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(parse_target(text, base), expected)
+
+    def test_day_after_before_takes_a_clock_time(self):
+        base = datetime(2026, 6, 10, 12, 0)
+        self.assertEqual(
+            parse_target("day after christmas at noon", base),
+            datetime(2026, 12, 26, 12, 0),
+        )
+        self.assertEqual(
+            parse_target("the day before christmas at 9am", base),
+            datetime(2026, 12, 24, 9, 0),
+        )
+
+    def test_relative_day_phrases_keep_their_meaning(self):
+        base = datetime(2026, 6, 10, 12, 0)
+        self.assertEqual(
+            parse_target("the day after the day after tomorrow", base),
+            datetime(2026, 6, 13),
+        )
+        self.assertEqual(
+            parse_target("day after tomorrow at 9am", base),
+            datetime(2026, 6, 12, 9, 0),
+        )
+        with self.assertRaises(ValueError):
+            parse_target("day after not-a-date", base)

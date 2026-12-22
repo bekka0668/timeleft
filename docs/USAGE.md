@@ -394,6 +394,14 @@ $ timeleft --at "st patrick's day at noon" day
 $ timeleft --until nye
 ```
 
+A named date can be shifted by a day with `day after` or `day before`, and a
+clock time can follow as usual:
+
+```console
+$ timeleft --until "day after christmas"
+$ timeleft --at "the day before christmas at 9am" day
+```
+
 ### Quarter names
 
 `q1` to `q4`, `quarter 1` to `quarter 4` and `first` to `fourth quarter`
