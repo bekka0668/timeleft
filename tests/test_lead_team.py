@@ -236,3 +236,28 @@ class CommaBeforeClockTest(unittest.TestCase):
         for text, expected in cases.items():
             with self.subTest(text=text):
                 self.assertEqual(parse_moment(text, now=base), expected)
+
+
+class WeekdayOfPeriodTest(unittest.TestCase):
+    def test_the_before_the_period_is_optional(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        cases = {
+            "last friday of the month": datetime(2026, 11, 27),
+            "first monday of the month": datetime(2026, 11, 2),
+            "last friday of the year": datetime(2026, 12, 25),
+            "first monday of the year": datetime(2026, 1, 5),
+            "last friday of the next month": datetime(2026, 12, 25),
+            "first monday of the last year": datetime(2025, 1, 6),
+            "second tuesday of next month": datetime(2026, 12, 8),
+            "fifth friday of next year": datetime(2027, 1, 29),
+            "first monday of next month at 9am": datetime(2026, 12, 7, 9, 0),
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(parse_moment(text, now=base), expected)
+
+    def test_a_missing_weekday_is_an_error(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        with self.assertRaises(ValueError) as caught:
+            parse_moment("fifth friday of next month", now=base)
+        self.assertIn("does not occur in December 2026", str(caught.exception))

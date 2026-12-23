@@ -539,6 +539,16 @@ $ timeleft --at "tomorrow at 9am" day
 $ timeleft --at "monday, 9am" day
 ```
 
+An ordinal and a weekday pick the nth such weekday of a month or year; `the`
+before the period is optional, and a weekday that does not occur that many
+times is an error:
+
+```console
+$ timeleft --at "first monday of next month" day
+$ timeleft --until "last friday of the month"
+$ timeleft --at "second tuesday of the year" day
+```
+
 ### Period ends and starts
 
 `--at` and `--until` also accept period boundaries, and any of them can carry

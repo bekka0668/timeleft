@@ -242,7 +242,7 @@ QUARTER_ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4}
 ORDINAL_WORDS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5}
 WEEKDAY_OF_PERIOD = re.compile(
     r"(first|second|third|fourth|fifth|last)\s+([a-z]+)\s+of\s+"
-    r"(?:(next|last|this)\s+)?(month|year)",
+    r"(?:the\s+)?(?:(next|last|this)\s+)?(month|year)",
     re.IGNORECASE,
 )
 NAMED_DATES = {
