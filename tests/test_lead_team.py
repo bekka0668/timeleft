@@ -162,3 +162,38 @@ class SignedLongOffsetTest(unittest.TestCase):
         code, out, _ = run_cli("--at", "-2 days", "--plain", "day")
         self.assertEqual(code, 0)
         self.assertIn("left", out)
+
+
+class MonthDayRolloverTest(unittest.TestCase):
+    def test_bare_leap_day_moves_to_the_next_leap_year(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(parse_moment("feb 29", now=base), datetime(2028, 2, 29))
+        self.assertEqual(parse_moment("29 feb", now=base), datetime(2028, 2, 29))
+        self.assertEqual(
+            parse_moment("the twenty ninth of february", now=base),
+            datetime(2028, 2, 29),
+        )
+        self.assertEqual(parse_moment("feb 29", now=datetime(2028, 3, 1)), datetime(2032, 2, 29))
+
+    def test_explicit_leap_day_year_is_respected(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(parse_moment("feb 29 2028", now=base), datetime(2028, 2, 29))
+        self.assertEqual(
+            parse_moment("29th of february 2028", now=base), datetime(2028, 2, 29)
+        )
+
+    def test_impossible_month_day_reports_the_month(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        for text, month in (("feb 30", "February"), ("apr 31", "April")):
+            with self.subTest(text=text):
+                with self.assertRaises(ValueError) as caught:
+                    parse_moment(text, now=base)
+                self.assertIn("does not exist in %s" % month, str(caught.exception))
+        with self.assertRaises(ValueError) as caught:
+            parse_moment("feb 29 2027", now=base)
+        self.assertIn("does not exist in February 2027", str(caught.exception))
+
+    def test_ordinary_month_days_still_roll_into_next_year(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(parse_moment("jan 5", now=base), datetime(2027, 1, 5))
+        self.assertEqual(parse_moment("dec 25", now=base), datetime(2026, 12, 25))

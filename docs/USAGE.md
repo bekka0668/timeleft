@@ -465,7 +465,9 @@ $ timeleft --at "q4 2026" day
 
 A month name with a day number names that date. Without a year it means the
 next such date, so a countdown to Christmas keeps working in January; write
-the year out to pin it. A clock time can follow as usual.
+the year out to pin it. A date that only exists in some years, such as
+`feb 29`, skips ahead to the next year where it does. A clock time can follow
+as usual.
 
 ```console
 $ timeleft --until "dec 25"

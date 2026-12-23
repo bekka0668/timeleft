@@ -591,6 +591,27 @@ def spelled_day_number(text: str) -> int:
     return SPELLED_DAY_WORDS[re.sub(r"[\s-]+", " ", text.lower())]
 
 
+def next_month_day(
+    base: datetime, month: int, day: int, year: Optional[int] = None
+) -> datetime:
+    if year is not None:
+        try:
+            return datetime(year, month, day)
+        except ValueError:
+            raise ValueError(
+                "day %d does not exist in %s %d"
+                % (day, calendar.month_name[month], year)
+            ) from None
+    for offset in range(9):
+        try:
+            moment = datetime(base.year + offset, month, day)
+        except ValueError:
+            continue
+        if moment.date() >= base.date():
+            return moment
+    raise ValueError("day %d does not exist in %s" % (day, calendar.month_name[month]))
+
+
 def parse_signed_offset(text: str, base: datetime) -> Optional[datetime]:
     compact = re.sub(
         r"(\d)\s+(?=(?:months?|mon|mo|quarters?|qtrs?|years?|yr|y|fortnights?)\b)",
@@ -806,24 +827,14 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
         month_text = (month_day.group(2) or month_day.group(3)).lower()
         month = MONTH_NAMES.get(month_text)
         if month is not None:
-            day = int(day_text)
-            if month_day.group(5) is not None:
-                return datetime(int(month_day.group(5)), month, day)
-            moment = datetime(base.year, month, day)
-            if moment.date() < base.date():
-                moment = datetime(base.year + 1, month, day)
-            return moment
+            year = int(month_day.group(5)) if month_day.group(5) is not None else None
+            return next_month_day(base, month, int(day_text), year)
     spelled_day = SPELLED_DAY_MONTH.match(value)
     if spelled_day is not None:
         month = MONTH_NAMES.get(spelled_day.group(2).lower())
         if month is not None:
-            day = spelled_day_number(spelled_day.group(1))
-            if spelled_day.group(3) is not None:
-                return datetime(int(spelled_day.group(3)), month, day)
-            moment = datetime(base.year, month, day)
-            if moment.date() < base.date():
-                moment = datetime(base.year + 1, month, day)
-            return moment
+            year = int(spelled_day.group(3)) if spelled_day.group(3) is not None else None
+            return next_month_day(base, month, spelled_day_number(spelled_day.group(1)), year)
     quarter = re.fullmatch(r"q([1-4])(?:\s+(\d{4}))?", keyword)
     if quarter is None:
         quarter = re.fullmatch(r"quarter\s+([1-4])(?:\s+(\d{4}))?", keyword)
