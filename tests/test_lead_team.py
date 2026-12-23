@@ -261,3 +261,19 @@ class WeekdayOfPeriodTest(unittest.TestCase):
         with self.assertRaises(ValueError) as caught:
             parse_moment("fifth friday of next month", now=base)
         self.assertIn("does not occur in December 2026", str(caught.exception))
+
+
+class WeekdayOfExplicitYearTest(unittest.TestCase):
+    def test_explicit_year_picks_january_or_december(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        cases = {
+            "first monday of 2027": datetime(2027, 1, 4),
+            "second tuesday of 2027": datetime(2027, 1, 12),
+            "last friday of 2027": datetime(2027, 12, 31),
+            "first monday of 2026": datetime(2026, 1, 5),
+            "last friday of 2026": datetime(2026, 12, 25),
+            "first monday of 2027 at 9am": datetime(2027, 1, 4, 9, 0),
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(parse_moment(text, now=base), expected)

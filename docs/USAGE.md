@@ -541,12 +541,14 @@ $ timeleft --at "monday, 9am" day
 
 An ordinal and a weekday pick the nth such weekday of a month or year; `the`
 before the period is optional, and a weekday that does not occur that many
-times is an error:
+times is an error. A year number works in place of `month`/`year`, meaning
+January (or December for `last`) of that year:
 
 ```console
 $ timeleft --at "first monday of next month" day
 $ timeleft --until "last friday of the month"
 $ timeleft --at "second tuesday of the year" day
+$ timeleft --until "last friday of 2027"
 ```
 
 ### Period ends and starts

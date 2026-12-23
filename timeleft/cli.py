@@ -242,7 +242,7 @@ QUARTER_ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4}
 ORDINAL_WORDS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5}
 WEEKDAY_OF_PERIOD = re.compile(
     r"(first|second|third|fourth|fifth|last)\s+([a-z]+)\s+of\s+"
-    r"(?:the\s+)?(?:(next|last|this)\s+)?(month|year)",
+    r"(?:the\s+)?(?:(next|last|this)\s+)?(month|year|(\d{4}))",
     re.IGNORECASE,
 )
 NAMED_DATES = {
@@ -747,12 +747,17 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
         modifier = (ordinal_weekday.group(3) or "this").lower()
         unit = ordinal_weekday.group(4).lower()
         shift = 1 if modifier == "next" else -1 if modifier == "last" else 0
-        anchor = shift_months(base, shift * (12 if unit == "year" else 1))
-        year = anchor.year
-        if unit == "month":
-            month = anchor.month
-        else:
+        explicit_year = ordinal_weekday.group(5)
+        if explicit_year is not None:
+            year = int(explicit_year)
             month = 12 if ordinal_word == "last" else 1
+        else:
+            anchor = shift_months(base, shift * (12 if unit == "year" else 1))
+            year = anchor.year
+            if unit == "month":
+                month = anchor.month
+            else:
+                month = 12 if ordinal_word == "last" else 1
         if ordinal_word == "last":
             last = datetime(year, month, calendar.monthrange(year, month)[1])
             return last - timedelta(days=(last.weekday() - index) % 7)
