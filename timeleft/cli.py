@@ -282,6 +282,25 @@ NAMED_DATES = {
     "bonfire night": (11, 5),
     "bastille day": (7, 14),
 }
+HOLIDAYS = {
+    "thanksgiving": (11, 3, 4),
+    "thanksgiving day": (11, 3, 4),
+    "mother's day": (5, 6, 2),
+    "mothers day": (5, 6, 2),
+    "father's day": (6, 6, 3),
+    "fathers day": (6, 6, 3),
+    "labor day": (9, 0, 1),
+    "labour day": (9, 0, 1),
+    "memorial day": (5, 0, -1),
+    "columbus day": (10, 0, 2),
+    "indigenous peoples day": (10, 0, 2),
+    "indigenous peoples' day": (10, 0, 2),
+    "martin luther king day": (1, 0, 3),
+    "martin luther king jr day": (1, 0, 3),
+    "mlk day": (1, 0, 3),
+    "presidents day": (2, 0, 3),
+    "president's day": (2, 0, 3),
+}
 MONTH_DAY = re.compile(
     r"^(?:the\s+)?(?:(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([a-z]+)"
     r"|(?:the\s+)?([a-z]+)\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?)"
@@ -591,6 +610,19 @@ def spelled_day_number(text: str) -> int:
     return SPELLED_DAY_WORDS[re.sub(r"[\s-]+", " ", text.lower())]
 
 
+def weekday_in_month(
+    year: int, month: int, weekday: int, occurrence: int
+) -> Optional[datetime]:
+    if occurrence < 0:
+        last = datetime(year, month, calendar.monthrange(year, month)[1])
+        return last - timedelta(days=(last.weekday() - weekday) % 7)
+    day = 1 + (weekday - datetime(year, month, 1).weekday()) % 7
+    day += 7 * (occurrence - 1)
+    if day > calendar.monthrange(year, month)[1]:
+        return None
+    return datetime(year, month, day)
+
+
 def next_month_day(
     base: datetime, month: int, day: int, year: Optional[int] = None
 ) -> datetime:
@@ -861,6 +893,14 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
             except ValueError:
                 continue
             if moment.date() >= base.date():
+                return moment
+        raise ValueError("no such date")
+    holiday = HOLIDAYS.get(keyword)
+    if holiday is not None:
+        month, weekday, occurrence = holiday
+        for offset in range(9):
+            moment = weekday_in_month(base.year + offset, month, weekday, occurrence)
+            if moment is not None and moment.date() >= base.date():
                 return moment
         raise ValueError("no such date")
     month = MONTH_NAMES.get(keyword)
