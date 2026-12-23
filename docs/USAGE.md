@@ -342,7 +342,14 @@ $ timeleft --at "+1mo 90m" day
 $ timeleft --at "+2 quarters" day
 ```
 
-A fractional calendar amount such as `+1.5mo` is rejected.
+A fractional calendar amount such as `+1.5mo` is rejected. The short units have
+to follow the sign and number directly (`+2h`, not `+2 h`), but a spelled-out
+unit works after a sign too:
+
+```console
+$ timeleft --at "+2 days" day
+$ timeleft --at "-1 week" day
+```
 
 ### Natural language offsets
 
@@ -378,7 +385,7 @@ $ timeleft --at "a quarter ago" day
 
 Parts add up, and `a`/`an`/`one` mean one. A phrase must be a valid offset:
 contradictions such as `in 2 hours ago` and unknown units such as
-`in 2 fortnights` are rejected.
+`in 2 parsecs` are rejected.
 
 Months and years are calendar-aware, so month lengths and leap years do not
 drift:

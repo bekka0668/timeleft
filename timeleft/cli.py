@@ -480,16 +480,26 @@ def parse_clock_time(text: str) -> Optional[Tuple[int, int, int]]:
 def parse_natural_offset(text: str) -> Optional[int]:
     value = spell_numbers(text.strip().lower())
     sign = 1
+    explicit = None
+    if value[:1] in ("+", "-"):
+        explicit = -1 if value[0] == "-" else 1
+        value = value[1:].strip()
+        if value.startswith("in ") or re.search(r"\d\s+[smhdw](?:\s|$|,)", value):
+            return None
     starts_ahead = value.startswith("in ") or value.endswith(" from now")
     if value.startswith("in "):
         value = value[3:].strip()
     if value.endswith(" from now"):
         value = value[: -len(" from now")].strip()
     if value.endswith(" ago"):
+        if explicit is not None:
+            return None
         value = value[: -len(" ago")].strip()
         sign = -1
     if starts_ahead and sign < 0:
         return None
+    if explicit is not None:
+        sign = explicit
     for pattern, replacement in NATURAL_PHRASES:
         value = pattern.sub(replacement, value)
     total = 0.0

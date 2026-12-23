@@ -1,6 +1,7 @@
 import io
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from datetime import datetime
 from unittest import mock
 
 from timeleft.cli import main, parse_clock_time, parse_moment, parse_watch
@@ -133,3 +134,31 @@ class ClockPhraseHalfOfDayTest(unittest.TestCase):
         self.assertEqual(
             parse_moment("tomorrow half past 3 in the afternoon", now=None).hour, 15
         )
+
+
+class SignedLongOffsetTest(unittest.TestCase):
+    def test_signed_spelled_offsets(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        cases = {
+            "+2 days": datetime(2026, 11, 11, 12, 0),
+            "-2 days": datetime(2026, 11, 7, 12, 0),
+            "+1 week": datetime(2026, 11, 16, 12, 0),
+            "-90 minutes": datetime(2026, 11, 9, 10, 30),
+            "+1.5 hours": datetime(2026, 11, 9, 13, 30),
+            "+3 fortnights": datetime(2026, 12, 21, 12, 0),
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(parse_moment(text, now=base), expected)
+
+    def test_signed_spelled_offset_contradictions_are_rejected(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        for text in ("+2 days ago", "-2 days ago", "+in 2 days", "-in 2 days"):
+            with self.subTest(text=text):
+                with self.assertRaises(ValueError):
+                    parse_moment(text, now=base)
+
+    def test_signed_spelled_offset_through_the_cli(self):
+        code, out, _ = run_cli("--at", "-2 days", "--plain", "day")
+        self.assertEqual(code, 0)
+        self.assertIn("left", out)
