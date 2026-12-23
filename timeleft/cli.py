@@ -283,7 +283,7 @@ NAMED_DATES = {
     "bastille day": (7, 14),
 }
 MONTH_DAY = re.compile(
-    r"^(?:(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([a-z]+)"
+    r"^(?:the\s+)?(?:(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([a-z]+)"
     r"|(?:the\s+)?([a-z]+)\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?)"
     r"(?:\s+(\d{4}))?$",
     re.IGNORECASE,

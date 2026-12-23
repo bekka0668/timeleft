@@ -197,3 +197,26 @@ class MonthDayRolloverTest(unittest.TestCase):
         base = datetime(2026, 11, 9, 12, 0)
         self.assertEqual(parse_moment("jan 5", now=base), datetime(2027, 1, 5))
         self.assertEqual(parse_moment("dec 25", now=base), datetime(2026, 12, 25))
+
+
+class TheDayMonthPhraseTest(unittest.TestCase):
+    def test_leading_the_before_a_numeric_day(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        cases = {
+            "the 25th of december": datetime(2026, 12, 25),
+            "the 25th december": datetime(2026, 12, 25),
+            "the 25 of december": datetime(2026, 12, 25),
+            "the 3rd of may": datetime(2027, 5, 3),
+            "the 29th of february": datetime(2028, 2, 29),
+            "the 25th of december 2027": datetime(2027, 12, 25),
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(parse_moment(text, now=base), expected)
+
+    def test_leading_the_with_a_clock_time(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_moment("the 25th of december at 9am", now=base),
+            datetime(2026, 12, 25, 9, 0),
+        )
