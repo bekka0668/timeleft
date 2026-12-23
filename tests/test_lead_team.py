@@ -277,3 +277,34 @@ class WeekdayOfExplicitYearTest(unittest.TestCase):
         for text, expected in cases.items():
             with self.subTest(text=text):
                 self.assertEqual(parse_moment(text, now=base), expected)
+
+
+class WeekdayHolidayTest(unittest.TestCase):
+    def test_moving_holidays_resolve_to_the_next_occurrence(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        cases = {
+            "thanksgiving": datetime(2026, 11, 26),
+            "thanksgiving day": datetime(2026, 11, 26),
+            "memorial day": datetime(2027, 5, 31),
+            "labor day": datetime(2027, 9, 6),
+            "labour day": datetime(2027, 9, 6),
+            "mother's day": datetime(2027, 5, 9),
+            "mothers day": datetime(2027, 5, 9),
+            "father's day": datetime(2027, 6, 20),
+            "columbus day": datetime(2027, 10, 11),
+            "indigenous peoples day": datetime(2027, 10, 11),
+            "martin luther king day": datetime(2027, 1, 18),
+            "mlk day": datetime(2027, 1, 18),
+            "presidents day": datetime(2027, 2, 15),
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(parse_moment(text, now=base), expected)
+
+    def test_holiday_on_today_stays_today_and_takes_a_clock(self):
+        base = datetime(2026, 11, 26, 12, 0)
+        self.assertEqual(parse_moment("thanksgiving", now=base), datetime(2026, 11, 26))
+        self.assertEqual(
+            parse_moment("thanksgiving at 9am", now=datetime(2026, 11, 9, 12, 0)),
+            datetime(2026, 11, 26, 9, 0),
+        )

@@ -450,6 +450,17 @@ $ timeleft --until "day after christmas"
 $ timeleft --at "the day before christmas at 9am" day
 ```
 
+Moving holidays follow the next occurrence too: `thanksgiving` (fourth Thursday
+of November), `mother's day` (second Sunday of May), `father's day` (third
+Sunday of June), `memorial day` (last Monday of May), `labor day` (first Monday
+of September), `columbus day` (second Monday of October), `martin luther king
+day` (third Monday of January) and `presidents day` (third Monday of February).
+
+```console
+$ timeleft --until thanksgiving
+$ timeleft --at "mother's day at noon" day
+```
+
 ### Quarter names
 
 `q1` to `q4`, `quarter 1` to `quarter 4` and `first` to `fourth quarter`
