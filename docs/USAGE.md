@@ -527,7 +527,7 @@ $ timeleft --until "next weekend"
 A weekday name means the next occurrence of that day, counting today. Short
 forms such as `tues`, `weds` and `thurs` and plurals such as `mondays` work
 too. Add `this`, `next` or `last` to move the day, and a clock time to pick a
-moment on that day (`at` is optional):
+moment on that day (`at` is optional, and a comma before the time is fine):
 
 ```console
 $ timeleft --at friday day
@@ -536,6 +536,7 @@ $ timeleft --at "next friday 9am" day
 $ timeleft --at "last tuesday 15:00" day
 $ timeleft --at "tomorrow 09:00" day
 $ timeleft --at "tomorrow at 9am" day
+$ timeleft --at "monday, 9am" day
 ```
 
 ### Period ends and starts

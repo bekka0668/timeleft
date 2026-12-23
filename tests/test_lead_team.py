@@ -220,3 +220,19 @@ class TheDayMonthPhraseTest(unittest.TestCase):
             parse_moment("the 25th of december at 9am", now=base),
             datetime(2026, 12, 25, 9, 0),
         )
+
+
+class CommaBeforeClockTest(unittest.TestCase):
+    def test_comma_between_day_and_clock(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        cases = {
+            "monday, 9am": datetime(2026, 11, 9, 9, 0),
+            "tomorrow, 9am": datetime(2026, 11, 10, 9, 0),
+            "friday, noon": datetime(2026, 11, 13, 12, 0),
+            "next friday, 9am": datetime(2026, 11, 13, 9, 0),
+            "tomorrow, morning": datetime(2026, 11, 10, 9, 0),
+            "yesterday, 23:30": datetime(2026, 11, 8, 23, 30),
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(parse_moment(text, now=base), expected)

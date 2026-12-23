@@ -764,7 +764,7 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
                 % (calendar.month_name[month], year)
             )
         return datetime(year, month, day)
-    words = value.split()
+    words = value.replace(",", " ").split()
     if len(words) >= 2:
         anchor_word = next(
             (
