@@ -245,6 +245,11 @@ WEEKDAY_OF_PERIOD = re.compile(
     r"(?:the\s+)?(?:(next|last|this)\s+)?(month|year|(\d{4}))",
     re.IGNORECASE,
 )
+WEEKDAY_OF_MONTH = re.compile(
+    r"^(?:the\s+)?(first|second|third|fourth|fifth|last)\s+([a-z]+)\s+of\s+"
+    r"(?:the\s+)?([a-z]+)(?:\s+(\d{4}))?$",
+    re.IGNORECASE,
+)
 WEEKDAY_OF_WEEK = re.compile(
     r"^(?:the\s+)?([a-z]+)\s+(?:of\s+)?(next|last|this)\s+week$", re.IGNORECASE
 )
@@ -835,6 +840,31 @@ def parse_moment(
                 % (calendar.month_name[month], year)
             )
         return datetime(year, month, day)
+    month_weekday = WEEKDAY_OF_MONTH.fullmatch(value)
+    if month_weekday is not None:
+        index = weekday_index(month_weekday.group(2))
+        month = MONTH_NAMES.get(month_weekday.group(3).lower())
+        if index is not None and month is not None:
+            ordinal_word = month_weekday.group(1).lower()
+            occurrence = -1 if ordinal_word == "last" else ORDINAL_WORDS[ordinal_word]
+            explicit_year = month_weekday.group(4)
+            years = (
+                [int(explicit_year)]
+                if explicit_year is not None
+                else [base.year + offset for offset in range(9)]
+            )
+            for year in years:
+                moment = weekday_in_month(year, month, index, occurrence)
+                if moment is not None and moment.date() >= base.date():
+                    return moment
+            raise ValueError(
+                "that weekday does not occur in %s"
+                % (
+                    "%s %s" % (calendar.month_name[month], explicit_year)
+                    if explicit_year is not None
+                    else calendar.month_name[month]
+                )
+            )
     words = value.replace(",", " ").split()
     if len(words) >= 2:
         anchor_word = next(

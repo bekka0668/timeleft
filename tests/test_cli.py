@@ -2546,3 +2546,42 @@ class WeekdayInWeekTest(unittest.TestCase):
             parse_target("friday of next week at 9am", self.base),
             datetime(2026, 11, 20, 9, 0),
         )
+
+
+class WeekdayOfMonthNameTest(unittest.TestCase):
+    def setUp(self):
+        self.base = datetime(2026, 11, 9, 12, 0)
+
+    def test_nth_weekday_of_month_name(self):
+        self.assertEqual(
+            parse_moment("fourth thursday of november", now=self.base),
+            datetime(2026, 11, 26),
+        )
+        self.assertEqual(
+            parse_moment("last friday of december", now=self.base),
+            datetime(2026, 12, 25),
+        )
+        self.assertEqual(
+            parse_moment("first monday of march 2027", now=self.base),
+            datetime(2027, 3, 1),
+        )
+
+    def test_month_name_rolls_forward_without_year(self):
+        self.assertEqual(
+            parse_moment("last friday of december", now=datetime(2026, 12, 26)),
+            datetime(2027, 12, 31),
+        )
+        self.assertEqual(
+            parse_moment("fourth thursday of november 2027", now=self.base),
+            datetime(2027, 11, 25),
+        )
+
+    def test_missing_weekday_of_month_is_rejected(self):
+        with self.assertRaises(ValueError):
+            parse_moment("fifth monday of february 2027", now=self.base)
+
+    def test_clock_after_month_name_weekday(self):
+        self.assertEqual(
+            parse_target("last friday of december at 5pm", self.base),
+            datetime(2026, 12, 25, 17, 0),
+        )
