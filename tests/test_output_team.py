@@ -223,6 +223,13 @@ class FormatModeTest(unittest.TestCase):
         self.assertIn("-F, --format TEMPLATE", out)
         self.assertIn("({percent}%)", out)
 
+    def test_help_option_layout_is_stable(self):
+        code, out, err = run_cli_checked("--help")
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertIn("-b, --bar-style STYLE", out)
+        self.assertIn("-w, --width N|auto", out)
+
     def test_format_rejects_unknown_placeholder(self):
         code, out, err = run_cli_checked(
             "--at", "2026-11-09T12:00", "--format", "{period} {bogus}", "day"

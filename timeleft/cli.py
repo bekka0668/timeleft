@@ -1427,10 +1427,22 @@ def format_row(
     )
 
 
+class _HelpFormatter(argparse.HelpFormatter):
+    def _format_action_invocation(self, action):
+        if not action.option_strings:
+            return super()._format_action_invocation(action)
+        joined = ", ".join(action.option_strings)
+        if action.nargs == 0:
+            return joined
+        default = self._get_default_metavar_for_optional(action)
+        return "%s %s" % (joined, self._format_args(action, default))
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="timeleft",
         description="Show how much of the day, week, month, quarter or year is left.",
+        formatter_class=_HelpFormatter,
     )
     parser.add_argument(
         "periods",
