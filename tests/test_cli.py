@@ -2900,3 +2900,64 @@ class PeriodAfterNextTest(unittest.TestCase):
         self.assertEqual(
             parse_target("quarter after next", self.base), datetime(2027, 4, 1)
         )
+
+
+class MonthYearBoundaryTest(unittest.TestCase):
+    def setUp(self):
+        self.base = datetime(2026, 11, 9, 12, 0)
+
+    def test_month_boundaries(self):
+        self.assertEqual(
+            parse_target("end of december", self.base), datetime(2027, 1, 1)
+        )
+        self.assertEqual(
+            parse_target("start of december", self.base), datetime(2026, 12, 1)
+        )
+        self.assertEqual(
+            parse_target("last day of december", self.base), datetime(2027, 1, 1)
+        )
+        self.assertEqual(
+            parse_target("first day of december", self.base),
+            datetime(2026, 12, 1),
+        )
+        self.assertEqual(
+            parse_target("end of january", self.base), datetime(2027, 2, 1)
+        )
+
+    def test_month_boundaries_inside_that_month(self):
+        inside = datetime(2026, 12, 15, 12, 0)
+        self.assertEqual(
+            parse_target("end of december", inside), datetime(2027, 1, 1)
+        )
+        self.assertEqual(
+            parse_target("start of december", inside), datetime(2026, 12, 1)
+        )
+
+    def test_month_boundaries_with_year(self):
+        self.assertEqual(
+            parse_target("end of december 2027", self.base), datetime(2028, 1, 1)
+        )
+        self.assertEqual(
+            parse_target("first day of december 2027", self.base),
+            datetime(2027, 12, 1),
+        )
+
+    def test_year_boundaries(self):
+        self.assertEqual(
+            parse_target("start of 2027", self.base), datetime(2027, 1, 1)
+        )
+        self.assertEqual(
+            parse_target("end of 2027", self.base), datetime(2028, 1, 1)
+        )
+        self.assertEqual(
+            parse_target("last day of 2027", self.base), datetime(2028, 1, 1)
+        )
+        self.assertEqual(
+            parse_target("first day of 2027", self.base), datetime(2027, 1, 1)
+        )
+
+    def test_boundary_with_clock(self):
+        self.assertEqual(
+            parse_target("end of december at 9am", self.base),
+            datetime(2027, 1, 1, 9, 0),
+        )

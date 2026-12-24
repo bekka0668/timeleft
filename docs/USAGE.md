@@ -654,6 +654,18 @@ $ timeleft --at "start of tomorrow" day
 $ timeleft --until "middle of today"
 ```
 
+A boundary can also name a month or a year: `end of december`,
+`start of january`, `last day of december 2027`, `end of 2027`,
+`first day of 2027`. Without a year the next such month is used; inside that
+month its current start and end apply:
+
+```console
+$ timeleft --until "end of december"
+$ timeleft --until "last day of december 2027"
+$ timeleft --at "start of 2027" day
+$ timeleft --at "end of january at 9am" day
+```
+
 `middle of` (also `middle of the` / `middle of this`) is the exact halfway
 point, so `middle of day` is noon and `middle of week` lands on Thursday noon
 for a Monday week start. `next` and `last` shift the period first, so

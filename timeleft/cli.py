@@ -229,6 +229,13 @@ PERIOD_AFTER_NEXT = re.compile(
     r"^(?:(start|end) of |(first|last) day of )?"
     r"(hour|day|week|month|quarter|year) after next$"
 )
+MONTH_BOUNDARY = re.compile(
+    r"^(end|start|last day|first day)\s+of\s+(?:the\s+)?([a-z]+)(?:\s+(\d{4}))?$",
+    re.IGNORECASE,
+)
+YEAR_BOUNDARY = re.compile(
+    r"^(end|start|last day|first day)\s+of\s+(?:the\s+)?(\d{4})$", re.IGNORECASE
+)
 ISO_DATE_SPACE = re.compile(r"^(\d{4}-\d{2}-\d{2}) (\d{1,2})(?=:|$)")
 BASIC_ISO = re.compile(r"^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})?(\d{2})?)?([Zz])?$")
 BASIC_ISO_MONTH = re.compile(r"^(\d{4})(\d{2})$")
@@ -1241,6 +1248,26 @@ def parse_target(text: str, now: datetime, week_start: int = 0) -> datetime:
     shifted = shifted_period_target(phrase, now, week_start)
     if shifted is not None:
         return shifted
+    month_boundary = MONTH_BOUNDARY.match(phrase)
+    if month_boundary is not None:
+        boundary, name, explicit_year = month_boundary.groups()
+        month = MONTH_NAMES.get(name.lower())
+        if month is not None:
+            if explicit_year is not None:
+                year = int(explicit_year)
+            else:
+                year = now.year if month >= now.month else now.year + 1
+            start = datetime(year, month, 1)
+            if boundary in ("end", "last day"):
+                return shift_months(start, 1)
+            return start
+    year_boundary = YEAR_BOUNDARY.match(phrase)
+    if year_boundary is not None:
+        boundary, explicit_year = year_boundary.groups()
+        year = int(explicit_year)
+        if boundary in ("end", "last day"):
+            return datetime(year + 1, 1, 1)
+        return datetime(year, 1, 1)
     period = END_KEYWORDS.get(phrase)
     if period is not None:
         return span_for(period, now, week_start).end
