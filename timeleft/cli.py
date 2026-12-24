@@ -246,6 +246,7 @@ WEEKDAY_OF_PERIOD = re.compile(
     re.IGNORECASE,
 )
 RELATIVE_NAMED_DATE = re.compile(r"^(next|last)\s+(.+)$", re.IGNORECASE)
+RELATIVE_TARGET = re.compile(r"^(.+?)\s+(after|before|from)\s+(.+)$", re.IGNORECASE)
 NAMED_DATE_YEAR = re.compile(
     r"^(?:the\s+)?(.+?)(?:\s+in)?\s+(\d{4})$", re.IGNORECASE
 )
@@ -1209,6 +1210,14 @@ def parse_target(text: str, now: datetime, week_start: int = 0) -> datetime:
         if clock is not None:
             base = parse_target(parts[0], now, week_start)
             return base.replace(hour=clock[0], minute=clock[1], second=clock[2])
+    relative = RELATIVE_TARGET.match(text.strip())
+    if relative is not None:
+        offset = parse_natural_offset(relative.group(1).strip())
+        if offset is not None:
+            anchor = parse_target(relative.group(3).strip(), now, week_start)
+            if relative.group(2).lower() == "before":
+                return anchor - timedelta(seconds=offset)
+            return anchor + timedelta(seconds=offset)
     phrase = target_phrase(text)
     shifted = shifted_period_target(phrase, now, week_start)
     if shifted is not None:

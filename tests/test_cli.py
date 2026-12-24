@@ -2722,3 +2722,57 @@ class RelativeNamedDateTest(unittest.TestCase):
             parse_target("next christmas at 9pm", self.base),
             datetime(2026, 12, 25, 21, 0),
         )
+
+
+class OffsetFromTargetTest(unittest.TestCase):
+    def setUp(self):
+        self.base = datetime(2026, 11, 9, 12, 0)
+
+    def test_offset_after_and_from_a_target(self):
+        self.assertEqual(
+            parse_target("2 weeks from friday", self.base),
+            datetime(2026, 11, 27),
+        )
+        self.assertEqual(
+            parse_target("3 days after christmas", self.base),
+            datetime(2026, 12, 28),
+        )
+        self.assertEqual(
+            parse_target("a week from tomorrow", self.base),
+            datetime(2026, 11, 17),
+        )
+
+    def test_offset_before_a_target(self):
+        self.assertEqual(
+            parse_target("3 days before end of month", self.base),
+            datetime(2026, 11, 28),
+        )
+        self.assertEqual(
+            parse_target("half an hour before noon", self.base),
+            datetime(2026, 11, 9, 11, 30),
+        )
+
+    def test_target_can_be_another_relative_phrase(self):
+        self.assertEqual(
+            parse_target("2 weeks from friday", self.base),
+            datetime(2026, 11, 27),
+        )
+        self.assertEqual(
+            parse_target("3 days after next christmas", self.base),
+            datetime(2026, 12, 28),
+        )
+
+    def test_offset_target_with_clock(self):
+        self.assertEqual(
+            parse_target("3 days before christmas at 9am", self.base),
+            datetime(2026, 12, 22, 9, 0),
+        )
+        self.assertEqual(
+            parse_target("2 weeks from friday at 5pm", self.base),
+            datetime(2026, 11, 27, 17, 0),
+        )
+
+    def test_existing_day_phrases_still_win(self):
+        self.assertEqual(
+            parse_target("day after tomorrow", self.base), datetime(2026, 11, 11)
+        )

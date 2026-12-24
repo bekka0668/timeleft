@@ -662,6 +662,7 @@ $ timeleft --at "last week" day
 $ timeleft --until "start of next month"
 $ timeleft --at "end of next quarter" day
 $ timeleft --at "this year" day
+```
 
 `first day of` and `last day of` take the same shift, so they pick the start or
 the end of the neighbouring period:
@@ -670,6 +671,20 @@ the end of the neighbouring period:
 $ timeleft --until "first day of next month"
 $ timeleft --until "last day of next month"
 $ timeleft --at "first day of last week" day
+```
+
+### An offset from another target
+
+`after`, `before` and `from` shift a moment phrase by an offset, written as
+`<offset> after <target>`, `<offset> before <target>` or `<offset> from
+<target>`. The offset is any natural-language offset (`3 days`, `a week`,
+`half an hour`) and the target is any moment phrase these docs describe:
+
+```console
+$ timeleft --until "2 weeks from friday"
+$ timeleft --at "3 days after christmas" day
+$ timeleft --at "a week from tomorrow at 9am" day
+$ timeleft --until "3 days before end of month"
 ```
 
 ### Combining an offset with a clock time
