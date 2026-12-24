@@ -667,6 +667,8 @@ def weekday_in_relative_week(
     span = span_for("week", base, week_start)
     if modifier == "next":
         span = span_for("week", span.end, week_start)
+    elif modifier == "last":
+        span = span_for("week", span.start - timedelta(seconds=1), week_start)
     return span.start + timedelta(days=(index - week_start) % 7)
 
 

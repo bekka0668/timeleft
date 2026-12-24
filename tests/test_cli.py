@@ -2961,3 +2961,32 @@ class MonthYearBoundaryTest(unittest.TestCase):
             parse_target("end of december at 9am", self.base),
             datetime(2027, 1, 1, 9, 0),
         )
+
+
+class WeekdayInLastWeekTest(unittest.TestCase):
+    def setUp(self):
+        self.base = datetime(2026, 11, 9, 12, 0)
+
+    def test_weekday_in_last_week(self):
+        self.assertEqual(
+            parse_moment("monday of last week", now=self.base),
+            datetime(2026, 11, 2),
+        )
+        self.assertEqual(
+            parse_moment("friday of last week", now=self.base),
+            datetime(2026, 11, 6),
+        )
+        self.assertEqual(
+            parse_moment("sunday last week", now=self.base),
+            datetime(2026, 11, 8),
+        )
+
+    def test_last_week_respects_week_start(self):
+        self.assertEqual(
+            parse_target("sunday of last week", self.base, week_start=6),
+            datetime(2026, 11, 8),
+        )
+        self.assertEqual(
+            parse_target("monday of last week", self.base, week_start=6),
+            datetime(2026, 11, 2),
+        )
