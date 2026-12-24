@@ -685,6 +685,16 @@ $ timeleft --until "last day of next month"
 $ timeleft --at "first day of last week" day
 ```
 
+`after next` reaches one period further than `next`: `week after next`,
+`month after next`, `year after next`, and the rest. The same boundaries apply:
+
+```console
+$ timeleft --at "week after next" day
+$ timeleft --until "end of month after next"
+$ timeleft --at "start of year after next" day
+$ timeleft --until "last day of week after next"
+```
+
 ### An offset from another target
 
 `after`, `before` and `from` shift a moment phrase by an offset, written as

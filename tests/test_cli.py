@@ -2857,3 +2857,46 @@ class TwelveNamedClockTest(unittest.TestCase):
         self.assertEqual(
             parse_target("12:00 noon", self.base), datetime(2026, 11, 9, 12, 0)
         )
+
+
+class PeriodAfterNextTest(unittest.TestCase):
+    def setUp(self):
+        self.base = datetime(2026, 11, 9, 12, 0)
+
+    def test_period_after_next(self):
+        self.assertEqual(
+            parse_target("week after next", self.base), datetime(2026, 11, 23)
+        )
+        self.assertEqual(
+            parse_target("the week after next", self.base), datetime(2026, 11, 23)
+        )
+        self.assertEqual(
+            parse_target("month after next", self.base), datetime(2027, 1, 1)
+        )
+        self.assertEqual(
+            parse_target("year after next", self.base), datetime(2028, 1, 1)
+        )
+
+    def test_boundaries_after_next(self):
+        self.assertEqual(
+            parse_target("end of month after next", self.base),
+            datetime(2027, 2, 1),
+        )
+        self.assertEqual(
+            parse_target("start of month after next", self.base),
+            datetime(2027, 1, 1),
+        )
+        self.assertEqual(
+            parse_target("end of week after next", self.base),
+            datetime(2026, 11, 30),
+        )
+
+    def test_day_after_next(self):
+        self.assertEqual(
+            parse_target("day after next", self.base), datetime(2026, 11, 11)
+        )
+
+    def test_quarter_after_next(self):
+        self.assertEqual(
+            parse_target("quarter after next", self.base), datetime(2027, 4, 1)
+        )

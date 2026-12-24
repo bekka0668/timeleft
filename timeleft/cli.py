@@ -225,6 +225,10 @@ SHIFTED_PERIOD = re.compile(
     r"^(?:(start|end) of |(first|last) day of )?"
     r"(next|last|this) (hour|day|week|month|quarter|year)$"
 )
+PERIOD_AFTER_NEXT = re.compile(
+    r"^(?:(start|end) of |(first|last) day of )?"
+    r"(hour|day|week|month|quarter|year) after next$"
+)
 ISO_DATE_SPACE = re.compile(r"^(\d{4}-\d{2}-\d{2}) (\d{1,2})(?=:|$)")
 BASIC_ISO = re.compile(r"^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})?(\d{2})?)?([Zz])?$")
 BASIC_ISO_MONTH = re.compile(r"^(\d{4})(\d{2})$")
@@ -1195,6 +1199,15 @@ def target_phrase(text: str) -> str:
 def shifted_period_target(
     phrase: str, now: datetime, week_start: int
 ) -> Optional[datetime]:
+    match = PERIOD_AFTER_NEXT.match(phrase)
+    if match is not None:
+        boundary, day_boundary, period = match.groups()
+        span = span_for(period, now, week_start)
+        span = span_for(period, span.end, week_start)
+        span = span_for(period, span.end, week_start)
+        if boundary == "end" or day_boundary == "last":
+            return span.end
+        return span.start
     match = SHIFTED_PERIOD.match(phrase)
     if match is None:
         return None
