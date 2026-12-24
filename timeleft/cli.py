@@ -245,6 +245,9 @@ WEEKDAY_OF_PERIOD = re.compile(
     r"(?:the\s+)?(?:(next|last|this)\s+)?(month|year|(\d{4}))",
     re.IGNORECASE,
 )
+NAMED_DATE_YEAR = re.compile(
+    r"^(?:the\s+)?(.+?)(?:\s+in)?\s+(\d{4})$", re.IGNORECASE
+)
 WEEKDAY_OF_MONTH = re.compile(
     r"^(?:the\s+)?(first|second|third|fourth|fifth|last)\s+([a-z]+)\s+of\s+"
     r"(?:the\s+)?([a-z]+)(?:\s+(\d{4}))?$",
@@ -907,6 +910,24 @@ def parse_moment(
             if moment.date() >= base.date():
                 return moment
         raise ValueError("no such date")
+    named_year = NAMED_DATE_YEAR.fullmatch(keyword)
+    if named_year is not None:
+        name = named_year.group(1)
+        year = int(named_year.group(2))
+        if name in NAMED_DATES:
+            month, day = NAMED_DATES[name]
+            try:
+                return datetime(year, month, day)
+            except ValueError:
+                raise ValueError("no such date") from None
+        if name in HOLIDAYS:
+            month, weekday, occurrence = HOLIDAYS[name]
+            moment = weekday_in_month(year, month, weekday, occurrence)
+            if moment is None:
+                raise ValueError("no such date")
+            return moment
+        if name in EASTER_OFFSETS:
+            return easter_sunday(year) + timedelta(days=EASTER_OFFSETS[name])
     words = value.replace(",", " ").split()
     if len(words) >= 2:
         anchor_word = next(

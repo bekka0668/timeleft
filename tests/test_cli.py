@@ -2628,3 +2628,49 @@ class EasterTest(unittest.TestCase):
             parse_target("easter monday at noon", datetime(2026, 1, 15)),
             datetime(2026, 4, 6, 12, 0),
         )
+
+
+class NamedDateYearTest(unittest.TestCase):
+    def test_named_date_with_explicit_year(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_moment("christmas 2027", now=base), datetime(2027, 12, 25)
+        )
+        self.assertEqual(
+            parse_moment("christmas in 2027", now=base), datetime(2027, 12, 25)
+        )
+        self.assertEqual(
+            parse_moment("new year's day 2027", now=base), datetime(2027, 1, 1)
+        )
+        self.assertEqual(
+            parse_moment("leap day 2028", now=base), datetime(2028, 2, 29)
+        )
+
+    def test_holiday_with_explicit_year(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_moment("thanksgiving 2027", now=base), datetime(2027, 11, 25)
+        )
+        self.assertEqual(
+            parse_moment("mother's day in 2027", now=base),
+            datetime(2027, 5, 9),
+        )
+
+    def test_easter_day_with_explicit_year(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_moment("easter 2027", now=base), datetime(2027, 3, 28)
+        )
+        self.assertEqual(
+            parse_moment("good friday 2027", now=base), datetime(2027, 3, 26)
+        )
+
+    def test_missing_named_date_in_year_is_rejected(self):
+        with self.assertRaises(ValueError):
+            parse_moment("leap day 2027", now=datetime(2026, 11, 9))
+
+    def test_explicit_year_with_clock(self):
+        self.assertEqual(
+            parse_target("thanksgiving in 2027 at 5pm", datetime(2026, 11, 9)),
+            datetime(2027, 11, 25, 17, 0),
+        )

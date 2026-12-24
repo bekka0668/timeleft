@@ -442,6 +442,16 @@ $ timeleft --at "st patrick's day at noon" day
 $ timeleft --until nye
 ```
 
+Add a year, with or without `in`, to pin any of these dates, the moving
+holidays, or an Easter day: `christmas 2027`, `christmas in 2027`,
+`thanksgiving 2027`, `good friday 2027`. A date that does not exist that year,
+such as `leap day 2027`, is an error.
+
+```console
+$ timeleft --until "christmas 2027"
+$ timeleft --at "thanksgiving in 2027 at 5pm" day
+```
+
 A named date can be shifted by a day with `day after` or `day before`, and a
 clock time can follow as usual:
 
