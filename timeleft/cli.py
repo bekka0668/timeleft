@@ -245,6 +245,12 @@ WEEKDAY_OF_PERIOD = re.compile(
     r"(?:the\s+)?(?:(next|last|this)\s+)?(month|year|(\d{4}))",
     re.IGNORECASE,
 )
+WEEKDAY_OF_WEEK = re.compile(
+    r"^(?:the\s+)?([a-z]+)\s+(?:of\s+)?(next|last|this)\s+week$", re.IGNORECASE
+)
+WEEK_WITH_WEEKDAY = re.compile(
+    r"^(next|last|this)\s+week(?:'s)?\s+([a-z]+)$", re.IGNORECASE
+)
 NAMED_DATES = {
     "christmas": (12, 25),
     "christmas day": (12, 25),
@@ -610,6 +616,18 @@ def spelled_day_number(text: str) -> int:
     return SPELLED_DAY_WORDS[re.sub(r"[\s-]+", " ", text.lower())]
 
 
+def weekday_in_relative_week(
+    base: datetime, name: str, modifier: str, week_start: int = 0
+) -> Optional[datetime]:
+    index = weekday_index(name)
+    if index is None:
+        return None
+    span = span_for("week", base, week_start)
+    if modifier == "next":
+        span = span_for("week", span.end, week_start)
+    return span.start + timedelta(days=(index - week_start) % 7)
+
+
 def weekday_in_month(
     year: int, month: int, weekday: int, occurrence: int
 ) -> Optional[datetime]:
@@ -673,7 +691,9 @@ def parse_signed_offset(text: str, base: datetime) -> Optional[datetime]:
     return (moment + timedelta(seconds=seconds)).replace(microsecond=0)
 
 
-def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
+def parse_moment(
+    text: str, now: Optional[datetime] = None, week_start: int = 0
+) -> datetime:
     value = text.strip().rstrip(".")
     epoch = re.fullmatch(r"@(-?\d+(?:\.\d+)?)", value)
     if epoch is not None:
@@ -698,7 +718,7 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
     if clock_on_day is not None:
         clock = parse_clock_time(clock_on_day.group(1))
         if clock is not None:
-            day = parse_moment(clock_on_day.group(2), now=base)
+            day = parse_moment(clock_on_day.group(2), now=base, week_start=week_start)
             return day.replace(
                 hour=clock[0], minute=clock[1], second=clock[2], microsecond=0
             )
@@ -713,7 +733,7 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
     if len(parts) == 2 and parts[0].strip():
         clock = parse_clock_time(parts[1].strip())
         if clock is not None:
-            day = parse_moment(parts[0].strip(), now=base)
+            day = parse_moment(parts[0].strip(), now=base, week_start=week_start)
             return day.replace(hour=clock[0], minute=clock[1], second=clock[2])
     signed = parse_signed_offset(value, base)
     if signed is not None:
@@ -767,6 +787,20 @@ def parse_moment(text: str, now: Optional[datetime] = None) -> datetime:
         return midnight_of(base, (5 - base.weekday()) % 7 + 7)
     if keyword == "last weekend":
         return midnight_of(base, (5 - base.weekday()) % 7 - 7)
+    match = WEEKDAY_OF_WEEK.match(value)
+    if match is not None:
+        moment = weekday_in_relative_week(
+            base, match.group(1), match.group(2).lower(), week_start
+        )
+        if moment is not None:
+            return moment
+    match = WEEK_WITH_WEEKDAY.match(value)
+    if match is not None:
+        moment = weekday_in_relative_week(
+            base, match.group(2), match.group(1).lower(), week_start
+        )
+        if moment is not None:
+            return moment
     ahead = weekday_offset(base, keyword)
     if ahead is not None:
         return midnight_of(base, ahead)
@@ -1081,7 +1115,7 @@ def parse_target(text: str, now: datetime, week_start: int = 0) -> datetime:
             if modifier == "end":
                 return span.end
             return span.start + (span.end - span.start) / 2
-    return parse_moment(phrase, now=now)
+    return parse_moment(phrase, now=now, week_start=week_start)
 
 
 def supports_block_glyphs(stream) -> bool:

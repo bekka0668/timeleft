@@ -2500,3 +2500,49 @@ class LeapDayTest(unittest.TestCase):
             parse_moment("christmas", now=datetime(2026, 12, 26)),
             datetime(2027, 12, 25),
         )
+
+
+class WeekdayInWeekTest(unittest.TestCase):
+    def setUp(self):
+        self.base = datetime(2026, 11, 9, 12, 0)
+
+    def test_weekday_in_next_week(self):
+        self.assertEqual(
+            parse_moment("monday next week", now=self.base), datetime(2026, 11, 16)
+        )
+        self.assertEqual(
+            parse_moment("friday of next week", now=self.base),
+            datetime(2026, 11, 20),
+        )
+        self.assertEqual(
+            parse_moment("sunday next week", now=self.base), datetime(2026, 11, 22)
+        )
+        self.assertEqual(
+            parse_moment("next week tuesday", now=self.base),
+            datetime(2026, 11, 17),
+        )
+
+    def test_weekday_in_this_week(self):
+        self.assertEqual(
+            parse_moment("sunday this week", now=self.base), datetime(2026, 11, 15)
+        )
+        self.assertEqual(
+            parse_target("monday of this week at 9am", self.base),
+            datetime(2026, 11, 9, 9, 0),
+        )
+
+    def test_week_start_changes_sunday(self):
+        self.assertEqual(
+            parse_target("sunday next week", self.base, week_start=6),
+            datetime(2026, 11, 15),
+        )
+        self.assertEqual(
+            parse_target("monday next week", self.base, week_start=6),
+            datetime(2026, 11, 16),
+        )
+
+    def test_clock_after_weekday_in_week(self):
+        self.assertEqual(
+            parse_target("friday of next week at 9am", self.base),
+            datetime(2026, 11, 20, 9, 0),
+        )

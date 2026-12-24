@@ -550,6 +550,17 @@ $ timeleft --at "tomorrow at 9am" day
 $ timeleft --at "monday, 9am" day
 ```
 
+A weekday can also be placed in a named week with `next week`, `this week` or
+`last week`: write the weekday first (`friday of next week`) or the week first
+(`next week friday`). The weekday is then taken from that week's Monday to
+Sunday span, following `--week-start`, and a clock time composes as usual:
+
+```console
+$ timeleft --at "monday next week" day
+$ timeleft --at "friday of next week at 9am" day
+$ timeleft --at "next week tuesday" day
+```
+
 An ordinal and a weekday pick the nth such weekday of a month or year; `the`
 before the period is optional, and a weekday that does not occur that many
 times is an error. A year number works in place of `month`/`year`, meaning
