@@ -2817,3 +2817,43 @@ class ClockAfterSynonymTest(unittest.TestCase):
             parse_target("tomorrow at quarter after six", base),
             datetime(2026, 11, 10, 6, 15),
         )
+
+
+class TwelveNamedClockTest(unittest.TestCase):
+    def setUp(self):
+        self.base = datetime(2026, 11, 9, 12, 0)
+
+    def test_twelve_noon_and_midnight(self):
+        self.assertEqual(
+            parse_target("12 noon", self.base), datetime(2026, 11, 9, 12, 0)
+        )
+        self.assertEqual(
+            parse_target("12 midday", self.base), datetime(2026, 11, 9, 12, 0)
+        )
+        self.assertEqual(
+            parse_target("12 midnight", self.base), datetime(2026, 11, 9, 0, 0)
+        )
+
+    def test_spelled_out_twelve(self):
+        self.assertEqual(
+            parse_target("twelve noon", self.base), datetime(2026, 11, 9, 12, 0)
+        )
+        self.assertEqual(
+            parse_target("twelve midnight", self.base),
+            datetime(2026, 11, 9, 0, 0),
+        )
+
+    def test_twelve_named_with_day_anchor(self):
+        self.assertEqual(
+            parse_target("tomorrow at 12 noon", self.base),
+            datetime(2026, 11, 10, 12, 0),
+        )
+        self.assertEqual(
+            parse_target("tomorrow 12 midnight", self.base),
+            datetime(2026, 11, 10, 0, 0),
+        )
+
+    def test_twelve_noon_with_clock_part(self):
+        self.assertEqual(
+            parse_target("12:00 noon", self.base), datetime(2026, 11, 9, 12, 0)
+        )

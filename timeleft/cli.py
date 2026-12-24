@@ -96,6 +96,9 @@ WORD_NUMBERS = {
     "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
     "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
 }
+TWELVE_NAMED = re.compile(
+    r"^12(?::00)?\s+(noon|midday|midnight)$", re.IGNORECASE
+)
 CLOCK_PHRASE = re.compile(
     r"^(half|(?:a\s+)?quarter|(\d{1,2}))\s+(past|after|to)\s+(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?"
     r"(?:\s+(?:in\s+the|at)\s+(morning|afternoon|evening|night))?$",
@@ -478,6 +481,9 @@ def parse_clock_time(text: str) -> Optional[Tuple[int, int, int]]:
     if named is not None:
         return named
     text = spell_numbers(text)
+    twelve_named = TWELVE_NAMED.match(text)
+    if twelve_named is not None:
+        return NAMED_CLOCKS[twelve_named.group(1).lower()]
     in_daypart = CLOCK_IN_DAYPART.match(text)
     if in_daypart is not None:
         hour = int(in_daypart.group(1))

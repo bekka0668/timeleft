@@ -281,6 +281,14 @@ $ timeleft --at "dec 31 at 24:00" day
 $ timeleft --at now --countdown day      # the current moment
 ```
 
+`12 noon` and `12 midnight` spell out the named clocks the way people say
+them; `12 midday` works too:
+
+```console
+$ timeleft --at "tomorrow at 12 noon" day
+$ timeleft --at "12 midnight" day
+```
+
 Half and quarter phrases work too, with or without a day anchor:
 
 ```console
