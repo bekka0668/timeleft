@@ -637,6 +637,16 @@ $ timeleft --until "4th thursday of november 2027"
 $ timeleft --at "1st monday of next month" day
 ```
 
+`friday the 13th` finds the next Friday that falls on the 13th. `next` skips a
+Friday the 13th that is today, and `last` picks the most recent one in the
+past:
+
+```console
+$ timeleft --until "friday the 13th"
+$ timeleft --at "next friday the 13th at 9am" day
+$ timeleft --since "last friday the 13th"
+```
+
 ### Period ends and starts
 
 `--at` and `--until` also accept period boundaries, and any of them can carry

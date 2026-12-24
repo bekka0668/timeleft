@@ -3129,3 +3129,39 @@ class WeekendFurtherTest(unittest.TestCase):
         self.assertEqual(
             parse_moment("weekend after next", now=base), datetime(2026, 11, 28)
         )
+
+
+class FridayThirteenthTest(unittest.TestCase):
+    def test_next_friday_the_thirteenth(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_moment("friday the 13th", now=base), datetime(2026, 11, 13)
+        )
+        self.assertEqual(
+            parse_moment("next friday the 13th", now=base),
+            datetime(2026, 11, 13),
+        )
+        self.assertEqual(
+            parse_moment("last friday the 13th", now=base),
+            datetime(2026, 3, 13),
+        )
+
+    def test_friday_the_thirteenth_on_the_day(self):
+        base = datetime(2026, 11, 13, 8, 0)
+        self.assertEqual(
+            parse_moment("friday the 13th", now=base), datetime(2026, 11, 13)
+        )
+        self.assertEqual(
+            parse_moment("next friday the 13th", now=base),
+            datetime(2027, 8, 13),
+        )
+        self.assertEqual(
+            parse_moment("last friday the 13th", now=base),
+            datetime(2026, 3, 13),
+        )
+
+    def test_friday_the_thirteenth_with_clock(self):
+        self.assertEqual(
+            parse_target("next friday the 13th at 9am", datetime(2026, 11, 9)),
+            datetime(2026, 11, 13, 9, 0),
+        )

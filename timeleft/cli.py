@@ -261,6 +261,9 @@ WEEKDAY_OF_PERIOD = re.compile(
 )
 RELATIVE_NAMED_DATE = re.compile(r"^(next|last)\s+(.+)$", re.IGNORECASE)
 MONTH_MODIFIER = re.compile(r"^(next|last|this)\s+([a-z]+)$", re.IGNORECASE)
+FRIDAY_THE_THIRTEENTH = re.compile(
+    r"^(?:(next|last)\s+)?friday\s+the\s+13th$", re.IGNORECASE
+)
 RELATIVE_TARGET = re.compile(r"^(.+?)\s+(after|before|from)\s+(.+)$", re.IGNORECASE)
 NAMED_DATE_YEAR = re.compile(
     r"^(?:the\s+)?(.+?)(?:\s+in)?\s+(\d{4})$", re.IGNORECASE
@@ -1009,6 +1012,28 @@ def parse_moment(
             else:
                 year = base.year if month < base.month else base.year - 1
             return datetime(year, month, 1)
+    thirteenth = FRIDAY_THE_THIRTEENTH.fullmatch(keyword)
+    if thirteenth is not None:
+        modifier = thirteenth.group(1)
+        direction = -1 if modifier == "last" else 1
+        year, month = base.year, base.month
+        for _ in range(48):
+            moment = datetime(year, month, 13)
+            if moment.weekday() == 4:
+                if modifier == "last":
+                    if moment.date() < base.date():
+                        return moment
+                elif modifier == "next":
+                    if moment.date() > base.date():
+                        return moment
+                elif moment.date() >= base.date():
+                    return moment
+            month += direction
+            if month == 13:
+                year, month = year + 1, 1
+            elif month == 0:
+                year, month = year - 1, 12
+        raise ValueError("no such date")
     words = value.replace(",", " ").split()
     if len(words) >= 2:
         anchor_word = next(
