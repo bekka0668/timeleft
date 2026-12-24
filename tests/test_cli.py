@@ -3111,3 +3111,21 @@ class DayBoundaryAnchorTest(unittest.TestCase):
             parse_target("start of last monday", self.base),
             datetime(2026, 11, 2),
         )
+
+
+class WeekendFurtherTest(unittest.TestCase):
+    def test_weekend_after_next_and_before_last(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_moment("weekend after next", now=base), datetime(2026, 11, 28)
+        )
+        self.assertEqual(
+            parse_moment("weekend before last", now=base),
+            datetime(2026, 10, 31),
+        )
+
+    def test_weekend_after_next_from_saturday(self):
+        base = datetime(2026, 11, 14, 9, 0)
+        self.assertEqual(
+            parse_moment("weekend after next", now=base), datetime(2026, 11, 28)
+        )

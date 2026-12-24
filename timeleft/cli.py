@@ -862,6 +862,10 @@ def parse_moment(
         return midnight_of(base, (5 - base.weekday()) % 7 + 7)
     if keyword == "last weekend":
         return midnight_of(base, (5 - base.weekday()) % 7 - 7)
+    if keyword == "weekend after next":
+        return midnight_of(base, (5 - base.weekday()) % 7 + 14)
+    if keyword == "weekend before last":
+        return midnight_of(base, (5 - base.weekday()) % 7 - 14)
     match = WEEKDAY_OF_WEEK.match(value)
     if match is not None:
         moment = weekday_in_relative_week(

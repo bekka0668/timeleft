@@ -581,11 +581,13 @@ $ timeleft --until "twenty fifth of last month"
 
 `weekend` and `this weekend` mean the coming Saturday at midnight (today if it
 is Saturday). `next weekend` is the Saturday after that, one week later, and
-`last weekend` is the Saturday one week before.
+`last weekend` is the Saturday one week before. `weekend after next` and
+`weekend before last` move two weeks out.
 
 ```console
 $ timeleft --at "this weekend" day
 $ timeleft --until "next weekend"
+$ timeleft --until "weekend after next"
 ```
 
 ### Weekdays
