@@ -312,6 +312,21 @@ HOLIDAYS = {
     "presidents day": (2, 0, 3),
     "president's day": (2, 0, 3),
 }
+EASTER_OFFSETS = {
+    "easter": 0,
+    "easter sunday": 0,
+    "easter day": 0,
+    "easter monday": 1,
+    "easter eve": -1,
+    "good friday": -2,
+    "holy saturday": -1,
+    "palm sunday": -7,
+    "maundy thursday": -3,
+    "ash wednesday": -46,
+    "ascension day": 39,
+    "pentecost": 49,
+    "whit sunday": 49,
+}
 MONTH_DAY = re.compile(
     r"^(?:the\s+)?(?:(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([a-z]+)"
     r"|(?:the\s+)?([a-z]+)\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?)"
@@ -696,6 +711,24 @@ def parse_signed_offset(text: str, base: datetime) -> Optional[datetime]:
     return (moment + timedelta(seconds=seconds)).replace(microsecond=0)
 
 
+def easter_sunday(year: int) -> datetime:
+    a = year % 19
+    b = year // 100
+    c = year % 100
+    d = b // 4
+    e = b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i = c // 4
+    k = c % 4
+    ell = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * ell) // 451
+    month = (h + ell - 7 * m + 114) // 31
+    day = (h + ell - 7 * m + 114) % 31 + 1
+    return datetime(year, month, day)
+
+
 def parse_moment(
     text: str, now: Optional[datetime] = None, week_start: int = 0
 ) -> datetime:
@@ -865,6 +898,15 @@ def parse_moment(
                     else calendar.month_name[month]
                 )
             )
+    easter_offset = EASTER_OFFSETS.get(keyword)
+    if easter_offset is not None:
+        for offset in range(9):
+            moment = easter_sunday(base.year + offset) + timedelta(
+                days=easter_offset
+            )
+            if moment.date() >= base.date():
+                return moment
+        raise ValueError("no such date")
     words = value.replace(",", " ").split()
     if len(words) >= 2:
         anchor_word = next(

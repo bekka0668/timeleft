@@ -461,6 +461,19 @@ $ timeleft --until thanksgiving
 $ timeleft --at "mother's day at noon" day
 ```
 
+Easter moves too, and the days around it are named relative to Easter Sunday:
+`easter`, `easter sunday`, `easter monday`, `easter eve`, `good friday`,
+`holy saturday`, `palm sunday`, `maundy thursday`, `ash wednesday` (46 days
+before), `ascension day` (39 days after) and `pentecost`/`whit sunday` (49 days
+after). All of them mean the next occurrence; the Easter date uses the
+Gregorian computus, so it works for any year.
+
+```console
+$ timeleft --until good friday
+$ timeleft --at "easter monday at noon" day
+$ timeleft --until "palm sunday"
+```
+
 ### Quarter names
 
 `q1` to `q4`, `quarter 1` to `quarter 4` and `first` to `fourth quarter`
