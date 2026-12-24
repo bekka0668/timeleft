@@ -539,6 +539,17 @@ $ timeleft --at "second of january at noon" day
 $ timeleft --until "twenty fifth of december 2027"
 ```
 
+A month name alone names the first of that month, and `next`, `last` and `this`
+pick the year: `next january`, `last december`, `this january`. `next` is the
+coming month, `last` the most recent one that has already started, and `this`
+the month in the current calendar year.
+
+```console
+$ timeleft --until "next january"
+$ timeleft --at "last december" day
+$ timeleft --until "this january"
+```
+
 ### Day of the month
 
 An ordinal day number names that day in the current month. If it has already

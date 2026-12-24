@@ -260,6 +260,7 @@ WEEKDAY_OF_PERIOD = re.compile(
     re.IGNORECASE,
 )
 RELATIVE_NAMED_DATE = re.compile(r"^(next|last)\s+(.+)$", re.IGNORECASE)
+MONTH_MODIFIER = re.compile(r"^(next|last|this)\s+([a-z]+)$", re.IGNORECASE)
 RELATIVE_TARGET = re.compile(r"^(.+?)\s+(after|before|from)\s+(.+)$", re.IGNORECASE)
 NAMED_DATE_YEAR = re.compile(
     r"^(?:the\s+)?(.+?)(?:\s+in)?\s+(\d{4})$", re.IGNORECASE
@@ -992,6 +993,18 @@ def parse_moment(
                 if direction * (moment.date() - base.date()).days > 0:
                     return moment
             raise ValueError("no such date")
+    month_modifier = MONTH_MODIFIER.fullmatch(keyword)
+    if month_modifier is not None:
+        modifier, name = month_modifier.groups()
+        month = MONTH_NAMES.get(name)
+        if month is not None:
+            if modifier == "this":
+                year = base.year
+            elif modifier == "next":
+                year = base.year if month > base.month else base.year + 1
+            else:
+                year = base.year if month < base.month else base.year - 1
+            return datetime(year, month, 1)
     words = value.replace(",", " ").split()
     if len(words) >= 2:
         anchor_word = next(

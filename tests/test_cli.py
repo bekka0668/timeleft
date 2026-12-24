@@ -3027,3 +3027,44 @@ class NumericOrdinalWeekdayTest(unittest.TestCase):
             parse_moment("6th monday of december", now=self.base)
         with self.assertRaises(ValueError):
             parse_moment("22nd monday of december", now=self.base)
+
+
+class MonthModifierTest(unittest.TestCase):
+    def test_next_and_last_month_names(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_moment("next january", now=base), datetime(2027, 1, 1)
+        )
+        self.assertEqual(
+            parse_moment("last january", now=base), datetime(2026, 1, 1)
+        )
+        self.assertEqual(
+            parse_moment("next december", now=base), datetime(2026, 12, 1)
+        )
+        self.assertEqual(
+            parse_moment("last december", now=base), datetime(2025, 12, 1)
+        )
+
+    def test_this_month_name_is_current_year(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_moment("this january", now=base), datetime(2026, 1, 1)
+        )
+
+    def test_month_modifier_in_january(self):
+        base = datetime(2026, 1, 15, 12, 0)
+        self.assertEqual(
+            parse_moment("next january", now=base), datetime(2027, 1, 1)
+        )
+        self.assertEqual(
+            parse_moment("last january", now=base), datetime(2025, 1, 1)
+        )
+        self.assertEqual(
+            parse_moment("this january", now=base), datetime(2026, 1, 1)
+        )
+
+    def test_month_modifier_with_clock(self):
+        self.assertEqual(
+            parse_target("next january at 9am", datetime(2026, 11, 9)),
+            datetime(2027, 1, 1, 9, 0),
+        )
