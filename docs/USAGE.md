@@ -452,6 +452,15 @@ $ timeleft --until "christmas 2027"
 $ timeleft --at "thanksgiving in 2027 at 5pm" day
 ```
 
+Prefix `next` or `last` to skip past the nearest occurrence and take the one a
+year on either side: `next christmas`, `last thanksgiving`, `next good friday`,
+`last easter`. This works whether or not today is the date itself.
+
+```console
+$ timeleft --until "next christmas"
+$ timeleft --since "last easter"
+```
+
 A named date can be shifted by a day with `day after` or `day before`, and a
 clock time can follow as usual:
 

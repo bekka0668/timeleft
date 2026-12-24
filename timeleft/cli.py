@@ -245,6 +245,7 @@ WEEKDAY_OF_PERIOD = re.compile(
     r"(?:the\s+)?(?:(next|last|this)\s+)?(month|year|(\d{4}))",
     re.IGNORECASE,
 )
+RELATIVE_NAMED_DATE = re.compile(r"^(next|last)\s+(.+)$", re.IGNORECASE)
 NAMED_DATE_YEAR = re.compile(
     r"^(?:the\s+)?(.+?)(?:\s+in)?\s+(\d{4})$", re.IGNORECASE
 )
@@ -928,6 +929,38 @@ def parse_moment(
             return moment
         if name in EASTER_OFFSETS:
             return easter_sunday(year) + timedelta(days=EASTER_OFFSETS[name])
+    relative_named = RELATIVE_NAMED_DATE.fullmatch(keyword)
+    if relative_named is not None:
+        modifier = relative_named.group(1)
+        name = relative_named.group(2)
+        direction = 1 if modifier == "next" else -1
+        if name in NAMED_DATES:
+            month, day = NAMED_DATES[name]
+            for offset in range(9):
+                try:
+                    moment = datetime(base.year + direction * offset, month, day)
+                except ValueError:
+                    continue
+                if direction * (moment.date() - base.date()).days > 0:
+                    return moment
+            raise ValueError("no such date")
+        if name in HOLIDAYS:
+            month, weekday, occurrence = HOLIDAYS[name]
+            for offset in range(9):
+                moment = weekday_in_month(
+                    base.year + direction * offset, month, weekday, occurrence
+                )
+                if moment is not None and direction * (moment.date() - base.date()).days > 0:
+                    return moment
+            raise ValueError("no such date")
+        if name in EASTER_OFFSETS:
+            for offset in range(9):
+                moment = easter_sunday(base.year + direction * offset) + timedelta(
+                    days=EASTER_OFFSETS[name]
+                )
+                if direction * (moment.date() - base.date()).days > 0:
+                    return moment
+            raise ValueError("no such date")
     words = value.replace(",", " ").split()
     if len(words) >= 2:
         anchor_word = next(

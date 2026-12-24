@@ -2674,3 +2674,51 @@ class NamedDateYearTest(unittest.TestCase):
             parse_target("thanksgiving in 2027 at 5pm", datetime(2026, 11, 9)),
             datetime(2027, 11, 25, 17, 0),
         )
+
+
+class RelativeNamedDateTest(unittest.TestCase):
+    def setUp(self):
+        self.base = datetime(2026, 11, 9, 12, 0)
+
+    def test_next_named_date_skips_the_nearest(self):
+        self.assertEqual(
+            parse_moment("next christmas", now=self.base), datetime(2026, 12, 25)
+        )
+        self.assertEqual(
+            parse_moment("next christmas", now=datetime(2026, 12, 25)),
+            datetime(2027, 12, 25),
+        )
+        self.assertEqual(
+            parse_moment("next good friday", now=self.base), datetime(2027, 3, 26)
+        )
+
+    def test_last_named_date_takes_the_previous_year(self):
+        self.assertEqual(
+            parse_moment("last christmas", now=self.base), datetime(2025, 12, 25)
+        )
+        self.assertEqual(
+            parse_moment("last christmas", now=datetime(2026, 12, 25)),
+            datetime(2025, 12, 25),
+        )
+        self.assertEqual(
+            parse_moment("last leap day", now=self.base), datetime(2024, 2, 29)
+        )
+
+    def test_next_and_last_moving_holidays(self):
+        self.assertEqual(
+            parse_moment("next thanksgiving", now=self.base),
+            datetime(2026, 11, 26),
+        )
+        self.assertEqual(
+            parse_moment("last thanksgiving", now=self.base),
+            datetime(2025, 11, 27),
+        )
+        self.assertEqual(
+            parse_moment("last easter", now=self.base), datetime(2026, 4, 5)
+        )
+
+    def test_relative_named_date_with_clock(self):
+        self.assertEqual(
+            parse_target("next christmas at 9pm", self.base),
+            datetime(2026, 12, 25, 21, 0),
+        )
