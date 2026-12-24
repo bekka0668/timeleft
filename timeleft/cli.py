@@ -1314,9 +1314,22 @@ def parse_target(text: str, now: datetime, week_start: int = 0) -> datetime:
     match = DAY_BOUNDARY.match(phrase)
     if match is not None:
         modifier, name = match.groups()
+        name = re.sub(r"^the\s+", "", name)
         offset = DAY_KEYWORDS.get(name, DAY_PHRASES.get(name))
-        if offset is not None:
-            span = span_for("day", midnight_of(now, offset), week_start)
+        if offset is None and name.startswith("day "):
+            name = name[4:].strip()
+            offset = DAY_KEYWORDS.get(name, DAY_PHRASES.get(name))
+        anchor = midnight_of(now, offset) if offset is not None else None
+        if anchor is None:
+            weekday = re.fullmatch(r"(?:(next|last|this)\s+)?([a-z]+)", name)
+            if weekday is not None and weekday_index(weekday.group(2)) is not None:
+                if weekday.group(1) is not None:
+                    days = shift_weekday(now, weekday.group(2), weekday.group(1))
+                else:
+                    days = weekday_offset(now, weekday.group(2))
+                anchor = midnight_of(now, days)
+        if anchor is not None:
+            span = span_for("day", anchor, week_start)
             if modifier == "start":
                 return span.start
             if modifier == "end":

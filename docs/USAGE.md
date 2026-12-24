@@ -659,12 +659,16 @@ $ timeleft --at "first day of the week" day
 ```
 
 Boundaries also accept a day-relative anchor, so a time string can be given
-without a fixed date:
+without a fixed date. The anchor may be a day keyword, a weekday with an
+optional `next`, `last` or `this`, or `day` followed by a day keyword:
 
 ```console
 $ timeleft --until "end of today"
 $ timeleft --at "start of tomorrow" day
 $ timeleft --until "middle of today"
+$ timeleft --until "end of day tomorrow"
+$ timeleft --at "start of next monday" day
+$ timeleft --until "middle of friday"
 ```
 
 A boundary can also name a month or a year: `end of december`,

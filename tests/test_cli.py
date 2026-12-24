@@ -3068,3 +3068,46 @@ class MonthModifierTest(unittest.TestCase):
             parse_target("next january at 9am", datetime(2026, 11, 9)),
             datetime(2027, 1, 1, 9, 0),
         )
+
+
+class DayBoundaryAnchorTest(unittest.TestCase):
+    def setUp(self):
+        self.base = datetime(2026, 11, 9, 12, 0)
+
+    def test_day_keyword_after_day(self):
+        self.assertEqual(
+            parse_target("end of day tomorrow", self.base),
+            datetime(2026, 11, 11),
+        )
+        self.assertEqual(
+            parse_target("start of day tomorrow", self.base),
+            datetime(2026, 11, 10),
+        )
+        self.assertEqual(
+            parse_target("end of the day tomorrow", self.base),
+            datetime(2026, 11, 11),
+        )
+
+    def test_day_phrase_after_day_still_works(self):
+        self.assertEqual(
+            parse_target("end of day after tomorrow", self.base),
+            datetime(2026, 11, 12),
+        )
+
+    def test_weekday_anchor(self):
+        self.assertEqual(
+            parse_target("end of next monday", self.base),
+            datetime(2026, 11, 17),
+        )
+        self.assertEqual(
+            parse_target("start of monday", self.base),
+            datetime(2026, 11, 9),
+        )
+        self.assertEqual(
+            parse_target("middle of friday", self.base),
+            datetime(2026, 11, 13, 12, 0),
+        )
+        self.assertEqual(
+            parse_target("start of last monday", self.base),
+            datetime(2026, 11, 2),
+        )
