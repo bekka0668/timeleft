@@ -13,6 +13,7 @@ from timeleft.cli import (
     ANSI_YELLOW,
     auto_width,
     color_code,
+    easter_sunday,
     format_row,
     main,
     parse_moment,
@@ -2584,4 +2585,46 @@ class WeekdayOfMonthNameTest(unittest.TestCase):
         self.assertEqual(
             parse_target("last friday of december at 5pm", self.base),
             datetime(2026, 12, 25, 17, 0),
+        )
+
+
+class EasterTest(unittest.TestCase):
+    def test_easter_sunday_known_years(self):
+        self.assertEqual(easter_sunday(2024), datetime(2024, 3, 31))
+        self.assertEqual(easter_sunday(2025), datetime(2025, 4, 20))
+        self.assertEqual(easter_sunday(2026), datetime(2026, 4, 5))
+        self.assertEqual(easter_sunday(2027), datetime(2027, 3, 28))
+        self.assertEqual(easter_sunday(2038), datetime(2038, 4, 25))
+
+    def test_easter_rolls_forward_to_next_occurrence(self):
+        self.assertEqual(
+            parse_moment("easter", now=datetime(2026, 4, 6)),
+            datetime(2027, 3, 28),
+        )
+        self.assertEqual(
+            parse_moment("easter", now=datetime(2026, 4, 5)),
+            datetime(2026, 4, 5),
+        )
+
+    def test_days_relative_to_easter(self):
+        base = datetime(2026, 1, 15)
+        self.assertEqual(parse_moment("good friday", now=base), datetime(2026, 4, 3))
+        self.assertEqual(
+            parse_moment("easter monday", now=base), datetime(2026, 4, 6)
+        )
+        self.assertEqual(
+            parse_moment("palm sunday", now=base), datetime(2026, 3, 29)
+        )
+        self.assertEqual(
+            parse_moment("ash wednesday", now=base), datetime(2026, 2, 18)
+        )
+        self.assertEqual(
+            parse_moment("ascension day", now=base), datetime(2026, 5, 14)
+        )
+        self.assertEqual(parse_moment("pentecost", now=base), datetime(2026, 5, 24))
+
+    def test_easter_with_clock_time(self):
+        self.assertEqual(
+            parse_target("easter monday at noon", datetime(2026, 1, 15)),
+            datetime(2026, 4, 6, 12, 0),
         )
