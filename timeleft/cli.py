@@ -255,7 +255,7 @@ QUARTER_START_MONTHS = {1: 1, 2: 4, 3: 7, 4: 10}
 QUARTER_ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4}
 ORDINAL_WORDS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5}
 WEEKDAY_OF_PERIOD = re.compile(
-    r"(first|second|third|fourth|fifth|last)\s+([a-z]+)\s+of\s+"
+    r"(first|second|third|fourth|fifth|last|[1-5](?:st|nd|rd|th))\s+([a-z]+)\s+of\s+"
     r"(?:the\s+)?(?:(next|last|this)\s+)?(month|year|(\d{4}))",
     re.IGNORECASE,
 )
@@ -265,7 +265,7 @@ NAMED_DATE_YEAR = re.compile(
     r"^(?:the\s+)?(.+?)(?:\s+in)?\s+(\d{4})$", re.IGNORECASE
 )
 WEEKDAY_OF_MONTH = re.compile(
-    r"^(?:the\s+)?(first|second|third|fourth|fifth|last)\s+([a-z]+)\s+of\s+"
+    r"^(?:the\s+)?(first|second|third|fourth|fifth|last|[1-5](?:st|nd|rd|th))\s+([a-z]+)\s+of\s+"
     r"(?:the\s+)?([a-z]+)(?:\s+(\d{4}))?$",
     re.IGNORECASE,
 )
@@ -411,6 +411,18 @@ def join_iso_date_time(match: "re.Match[str]") -> str:
 
 def midnight_of(base: datetime, days: int = 0) -> datetime:
     return base.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=days)
+
+
+def ordinal_number(text: str) -> Optional[int]:
+    lowered = text.lower()
+    if lowered == "last":
+        return -1
+    if lowered in ORDINAL_WORDS:
+        return ORDINAL_WORDS[lowered]
+    match = re.fullmatch(r"([1-5])(?:st|nd|rd|th)", lowered)
+    if match is not None:
+        return int(match.group(1))
+    return None
 
 
 def weekday_index(text: str) -> Optional[int]:
@@ -871,26 +883,26 @@ def parse_moment(
         index = weekday_index(ordinal_weekday.group(2))
         if index is None:
             raise ValueError("unknown weekday %r" % ordinal_weekday.group(2))
-        ordinal_word = ordinal_weekday.group(1).lower()
+        ordinal = ordinal_number(ordinal_weekday.group(1))
         modifier = (ordinal_weekday.group(3) or "this").lower()
         unit = ordinal_weekday.group(4).lower()
         shift = 1 if modifier == "next" else -1 if modifier == "last" else 0
         explicit_year = ordinal_weekday.group(5)
         if explicit_year is not None:
             year = int(explicit_year)
-            month = 12 if ordinal_word == "last" else 1
+            month = 12 if ordinal == -1 else 1
         else:
             anchor = shift_months(base, shift * (12 if unit == "year" else 1))
             year = anchor.year
             if unit == "month":
                 month = anchor.month
             else:
-                month = 12 if ordinal_word == "last" else 1
-        if ordinal_word == "last":
+                month = 12 if ordinal == -1 else 1
+        if ordinal == -1:
             last = datetime(year, month, calendar.monthrange(year, month)[1])
             return last - timedelta(days=(last.weekday() - index) % 7)
         day = 1 + (index - datetime(year, month, 1).weekday()) % 7
-        day += 7 * (ORDINAL_WORDS[ordinal_weekday.group(1).lower()] - 1)
+        day += 7 * (ordinal - 1)
         if day > calendar.monthrange(year, month)[1]:
             raise ValueError(
                 "that weekday does not occur in %s %d"
@@ -902,8 +914,7 @@ def parse_moment(
         index = weekday_index(month_weekday.group(2))
         month = MONTH_NAMES.get(month_weekday.group(3).lower())
         if index is not None and month is not None:
-            ordinal_word = month_weekday.group(1).lower()
-            occurrence = -1 if ordinal_word == "last" else ORDINAL_WORDS[ordinal_word]
+            occurrence = ordinal_number(month_weekday.group(1))
             explicit_year = month_weekday.group(4)
             years = (
                 [int(explicit_year)]

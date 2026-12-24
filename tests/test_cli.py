@@ -2984,9 +2984,46 @@ class WeekdayInLastWeekTest(unittest.TestCase):
     def test_last_week_respects_week_start(self):
         self.assertEqual(
             parse_target("sunday of last week", self.base, week_start=6),
-            datetime(2026, 11, 8),
+            datetime(2026, 11, 1),
         )
         self.assertEqual(
             parse_target("monday of last week", self.base, week_start=6),
             datetime(2026, 11, 2),
         )
+
+
+class NumericOrdinalWeekdayTest(unittest.TestCase):
+    def setUp(self):
+        self.base = datetime(2026, 11, 9, 12, 0)
+
+    def test_numeric_ordinal_with_month_name(self):
+        self.assertEqual(
+            parse_moment("4th thursday of november 2027", now=self.base),
+            datetime(2027, 11, 25),
+        )
+        self.assertEqual(
+            parse_moment("2nd tuesday of december", now=self.base),
+            datetime(2026, 12, 8),
+        )
+
+    def test_numeric_ordinal_with_relative_period(self):
+        self.assertEqual(
+            parse_moment("1st monday of next month", now=self.base),
+            datetime(2026, 12, 7),
+        )
+        self.assertEqual(
+            parse_moment("3rd friday of this month", now=self.base),
+            datetime(2026, 11, 20),
+        )
+
+    def test_numeric_ordinal_last_still_works(self):
+        self.assertEqual(
+            parse_moment("last friday of december 2027", now=self.base),
+            datetime(2027, 12, 31),
+        )
+
+    def test_out_of_range_numeric_ordinal_is_not_an_ordinal(self):
+        with self.assertRaises(ValueError):
+            parse_moment("6th monday of december", now=self.base)
+        with self.assertRaises(ValueError):
+            parse_moment("22nd monday of december", now=self.base)

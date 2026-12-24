@@ -605,9 +605,9 @@ $ timeleft --at "friday of next week at 9am" day
 $ timeleft --at "next week tuesday" day
 ```
 
-An ordinal and a weekday pick the nth such weekday of a month or year; `the`
-before the period is optional, and a weekday that does not occur that many
-times is an error. A year number works in place of `month`/`year`, meaning
+An ordinal (`first` to `fifth`, or `1st` to `5th`, or `last`) and a weekday
+pick the nth such weekday of a month or year; `the` before the period is
+optional, and a weekday that does not occur that many times is an error. A year number works in place of `month`/`year`, meaning
 January (or December for `last`) of that year. A month name picks that month
 instead; without a year it means the next such weekday, rolling into the
 following year once the month has passed, while a trailing year pins it:
@@ -620,6 +620,8 @@ $ timeleft --until "last friday of 2027"
 $ timeleft --until "fourth thursday of november"
 $ timeleft --at "last friday of december at 5pm" day
 $ timeleft --until "first monday of march 2027"
+$ timeleft --until "4th thursday of november 2027"
+$ timeleft --at "1st monday of next month" day
 ```
 
 ### Period ends and starts
