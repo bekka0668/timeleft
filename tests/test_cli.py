@@ -2776,3 +2776,44 @@ class OffsetFromTargetTest(unittest.TestCase):
         self.assertEqual(
             parse_target("day after tomorrow", self.base), datetime(2026, 11, 11)
         )
+
+
+class ClockAfterSynonymTest(unittest.TestCase):
+    def test_after_means_past(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_target("quarter after six", base), datetime(2026, 11, 9, 6, 15)
+        )
+        self.assertEqual(
+            parse_target("ten after five", base), datetime(2026, 11, 9, 5, 10)
+        )
+        self.assertEqual(
+            parse_target("quarter after 4pm", base), datetime(2026, 11, 9, 16, 15)
+        )
+
+    def test_after_with_named_clocks(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_target("quarter after noon", base),
+            datetime(2026, 11, 9, 12, 15),
+        )
+        self.assertEqual(
+            parse_target("5 after midnight", base),
+            datetime(2026, 11, 9, 0, 5),
+        )
+
+    def test_to_still_subtracts(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_target("quarter to six", base), datetime(2026, 11, 9, 5, 45)
+        )
+        self.assertEqual(
+            parse_target("half past nine", base), datetime(2026, 11, 9, 9, 30)
+        )
+
+    def test_after_clock_with_day_anchor(self):
+        base = datetime(2026, 11, 9, 12, 0)
+        self.assertEqual(
+            parse_target("tomorrow at quarter after six", base),
+            datetime(2026, 11, 10, 6, 15),
+        )

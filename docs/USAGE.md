@@ -292,9 +292,13 @@ $ timeleft --at "20 past 4" day
 $ timeleft --at "tomorrow half past 3" day
 $ timeleft --at "half past 3 in the afternoon" day
 $ timeleft --at "quarter to 5 in the evening" day
+$ timeleft --at "quarter after 4pm" day
+$ timeleft --at "ten after five" day
+$ timeleft --at "quarter after noon" day
 ```
 
-Numbers may be spelled out, and `o'clock` works like a bare hour:
+`after` means the same as `past`. Numbers may be spelled out, and `o'clock`
+works like a bare hour:
 
 ```console
 $ timeleft --at "ten to five" day

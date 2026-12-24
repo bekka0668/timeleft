@@ -97,12 +97,12 @@ WORD_NUMBERS = {
     "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
 }
 CLOCK_PHRASE = re.compile(
-    r"^(half|(?:a\s+)?quarter|(\d{1,2}))\s+(past|to)\s+(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?"
+    r"^(half|(?:a\s+)?quarter|(\d{1,2}))\s+(past|after|to)\s+(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?"
     r"(?:\s+(?:in\s+the|at)\s+(morning|afternoon|evening|night))?$",
     re.IGNORECASE,
 )
 CLOCK_PHRASE_NAMED = re.compile(
-    r"^(half|(?:a\s+)?quarter|(\d{1,2}))\s+(past|to)\s+(noon|midday|midnight)$",
+    r"^(half|(?:a\s+)?quarter|(\d{1,2}))\s+(past|after|to)\s+(noon|midday|midnight)$",
     re.IGNORECASE,
 )
 DAY_BOUNDARY = re.compile(r"^(start|end|middle)\s+of\s+(.+)$", re.IGNORECASE)
